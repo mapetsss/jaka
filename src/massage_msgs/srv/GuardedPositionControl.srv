@@ -1,0 +1,77 @@
+# Same-host steady deadlines prevent late queued START from creating a lease.
+uint8 START=1
+uint8 STOP=2
+uint8 STATE=3
+uint8 COMPLETE=4
+uint8 REGISTER_UPPER=5
+uint8 REGISTER_LOWER=6
+uint8 command
+string command_id
+string host_id
+string boot_id
+int64 issued_monotonic_ns
+int64 deadline_monotonic_ns
+string guard_id
+string task_id
+uint64 revision
+massage_msgs/FeedbackReadBatch origin
+# Witness is a previously issued canonical driver batch, never an arbitrary taught pose.
+massage_msgs/FeedbackReadBatch witness
+float64 contact_threshold_n
+float64 target_force_n
+float64 compressive_force_sign
+bool mode_switch_confirmed
+bool sensor_frame_confirmed
+int32 expected_tool_id -1
+float64[3] surface_position_m
+float64 surface_uncertainty_m
+float64 minimum_release_clearance_m
+float64 maximum_press_depth_m
+float64 maximum_lateral_displacement_m
+float64 maximum_linear_displacement_m
+float64 maximum_joint_displacement_rad
+float64[6] maximum_sensor_wrench
+float64[6] maximum_world_wrench
+float64 timeout_s
+float64 feedback_timeout_s
+float64 maximum_feedback_gap_s
+float64 maximum_down_distance_m
+float64 down_speed_m_s
+float64 down_acceleration_m_s2
+float64 return_speed_m_s
+float64 return_acceleration_m_s2
+float64 position_tolerance_m
+float64 rotation_tolerance_rad
+float64 release_force_threshold
+float64 release_torque_threshold
+float64 release_confirmation_duration_s
+float64 release_timeout_s
+---
+bool success
+int32 error_code
+string message
+string command_id
+bool active
+bool motion_active
+bool motion_stopped
+bool completion_confirmed
+bool faulted
+string guard_id
+# Exact completed identity retained across independent reads, including lost COMPLETE replies.
+string completed_guard_id
+bool upper_registered
+bool lower_registered
+# Witness/world fields expose the first pending canonical crossing even before
+# registration. The booleans above alone confirm the separate registration write.
+# After registration the same frozen witness remains unchanged.
+massage_msgs/FeedbackReadBatch upper_witness
+massage_msgs/FeedbackReadBatch lower_witness
+float64[6] upper_world_wrench
+float64[6] lower_world_wrench
+bool configuration_unchanged
+bool unloaded
+bool separated
+massage_msgs/FeedbackReadBatch read_batch
+float64[6] world_wrench
+int64 response_send_monotonic_ns
+int64 response_send_unix_ns

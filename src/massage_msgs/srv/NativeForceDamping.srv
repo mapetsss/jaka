@@ -1,0 +1,14 @@
+# 实验性零目标力探测，需要驱动显式启用。
+string session_id
+int32 axis
+float64 damping
+---
+bool success
+int32 error_code
+string message
+float64 damping_readback
+bool mode_valid
+bool force_control_enabled
+bool motion_active
+float64 lock_wait_ms
+float64 operation_ms

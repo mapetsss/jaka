@@ -1,0 +1,11 @@
+# 用户于2026-09-11确认新版按法实机测试正常；默认次数按用户要求固定为10。
+# 原massage_air_real.launch.py technique:=press读取；显式命令行参数优先。
+# 行程仍为4mm；一次Action下发20段精确到位LIN（tol=0），提前补队列。
+# execute不写入配置，默认仍只规划。
+press:
+  hold_duration_s: 0.0
+  cycles: 10
+  speed_mm_s: 8.0
+  acceleration_mm_s2: 60.0
+  travel_speed_mm_s: 50.0
+  travel_acceleration_scale: 0.60

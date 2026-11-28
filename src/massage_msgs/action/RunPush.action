@@ -1,0 +1,10 @@
+float64 maximum_force_n
+float64 duration_s
+float64 frequency_per_min
+float64 stroke_mm
+# Exactly one value required: [] means missing, [0.0] is the valid +X direction.
+float64[<=1] direction_deg
+---
+RealTechniqueResult result
+---
+RealTechniqueFeedback progress

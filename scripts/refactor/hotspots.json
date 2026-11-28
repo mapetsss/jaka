@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "note": "Reserved mappings from approved subplans. Inputs and test-only adapters must be backported and compiled in the baseline snapshot before a subplan changes production code. No adapters exist in B0; missing files return 2, never synthetic performance claims. Python adapters use the explicit current interpreter; invoke this CLI with recorded Python 3.10/uv as needed. Runtime receipt pins an external environment receipt SHA plus snapshot-local application prefixes/artifact SHAs; metric applicability must be independently reviewed before any result can pass.",
+  "cases": {
+    "servo_cleanup": {
+      "entry": [
+        ".agents/state-refactor-20261020/u2/checks/build/jaka_driver/state_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/servo_cleanup.json",
+      "build_receipt": ".agents/state-refactor-20261020/u2/checks/build/jaka_driver/state_refactor_benchmark.build.json",
+      "isolation": "external",
+      "status": "p0_approved_production_refactor_pending",
+      "metric_contract": {
+        "review": {
+          "status": "approved",
+          "reviewer": "review_d1_p0",
+          "report": "/home/cai/.codex/worktrees/upstream-state-refactor/Zomassage_jaka/.superpowers/sdd/2026-10-20-state-and-execution-refactor/task-D1-P0-readiness-review.md",
+          "report_sha256": "a5b1d248a30d70a148c4ce1bc3d28c64319ac093d01494e2dc6a851949e5d820",
+          "apparatus_manifest_sha256": "d18d8bb1495d40f9b9d7a86f3ae92df91986214bffabb60b7158403a261c5946",
+          "scope": "d1-production-decision-scopes-v1; rootactualknownN+13scenario calibration; formalperformancepending"
+        },
+        "metrics": {
+          "allocations": {
+            "applicable": true,
+            "reason": "Separately linked observer executable interposes successful glibc malloc/calloc/realloc/aligned allocation events on actual production measurement thread; real new/vector and DSO calibration required. All production-origin/library-origin events in region retained, fixed SDK recorder and explicit injected fixture sleeps paused. Raw timing binary links no interposer. Counts accepted only with same-side source/input/runtime/region SHA linkage and exact full raw/observer trace+SDK-count match."
+          },
+          "sdk_calls": {
+            "applicable": true,
+            "reason": "Each actually invoked local SDK/EdgTransport double method increments measured-region invocation count; complete ordered SDK command/read/fact trace retained including calls outside measured scopes. No synthetic zero, no real SDK link. Raw/observer and baseline/candidate full traces must match."
+          },
+          "threads": {
+            "applicable": true,
+            "reason": "Actual successful pthread_create interposition forwarded to libc, counted only while production decision scope active on calling thread. std::thread end-to-end calibration required. Existing Action/ROS startup outside named decision region; static source/worker-count review remains mandatory."
+          },
+          "locks": {
+            "applicable": true,
+            "reason": "Actual successful public pthread_mutex_lock/trylock calls forwarded to version-pinned native libc, counted on production scope thread without replacing std::mutex. Includes library-origin acquisitions; std::mutex calibration required. libc-private internal synchronization outside public pthread entrypoints is not claimed."
+          }
+        }
+      },
+      "runtime_receipt": ".agents/state-refactor-20261020/d1/benchmark_runtime.json",
+      "timing_scope": {
+        "contract": "d1-production-decision-scopes-v1",
+        "elapsed": "Sum of raw production cleanup/read/finish/request or LIN progress/guard regions. Existing polling waits, observer recorder and explicit injected SDK-double latency paused; real production clock passage retained. No whole-action/end-to-end/physical-latency claim. Empty-hook overhead retained.",
+        "send_intervals_ns": "Actual raw consecutive command-entry timestamps per scenario; [] means fewer than two actual sends. Observer intervals also retained separately.",
+        "evidence_proposal": ".agents/state-refactor-20261020/d1/P0/apparatus-proposal.json"
+      }
+    },
+    "linear_cycle": {
+      "entry": [
+        ".agents/state-refactor-20261020/u2/checks/build/jaka_driver/state_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/linear_cycle.json",
+      "build_receipt": ".agents/state-refactor-20261020/u2/checks/build/jaka_driver/state_refactor_benchmark.build.json",
+      "isolation": "external",
+      "status": "p0_approved_production_refactor_pending",
+      "metric_contract": {
+        "review": {
+          "status": "approved",
+          "reviewer": "review_d1_p0",
+          "report": "/home/cai/.codex/worktrees/upstream-state-refactor/Zomassage_jaka/.superpowers/sdd/2026-10-20-state-and-execution-refactor/task-D1-P0-readiness-review.md",
+          "report_sha256": "a5b1d248a30d70a148c4ce1bc3d28c64319ac093d01494e2dc6a851949e5d820",
+          "apparatus_manifest_sha256": "d18d8bb1495d40f9b9d7a86f3ae92df91986214bffabb60b7158403a261c5946",
+          "scope": "d1-production-decision-scopes-v1; rootactualknownN+13scenario calibration; formalperformancepending"
+        },
+        "metrics": {
+          "allocations": {
+            "applicable": true,
+            "reason": "Separately linked observer executable interposes successful glibc malloc/calloc/realloc/aligned allocation events on actual production measurement thread; real new/vector and DSO calibration required. All production-origin/library-origin events in region retained, fixed SDK recorder and explicit injected fixture sleeps paused. Raw timing binary links no interposer. Counts accepted only with same-side source/input/runtime/region SHA linkage and exact full raw/observer trace+SDK-count match."
+          },
+          "sdk_calls": {
+            "applicable": true,
+            "reason": "Each actually invoked local SDK/EdgTransport double method increments measured-region invocation count; complete ordered SDK command/read/fact trace retained including calls outside measured scopes. No synthetic zero, no real SDK link. Raw/observer and baseline/candidate full traces must match."
+          },
+          "threads": {
+            "applicable": true,
+            "reason": "Actual successful pthread_create interposition forwarded to libc, counted only while production decision scope active on calling thread. std::thread end-to-end calibration required. Existing Action/ROS startup outside named decision region; static source/worker-count review remains mandatory."
+          },
+          "locks": {
+            "applicable": true,
+            "reason": "Actual successful public pthread_mutex_lock/trylock calls forwarded to version-pinned native libc, counted on production scope thread without replacing std::mutex. Includes library-origin acquisitions; std::mutex calibration required. libc-private internal synchronization outside public pthread entrypoints is not claimed."
+          }
+        }
+      },
+      "runtime_receipt": ".agents/state-refactor-20261020/d1/benchmark_runtime.json",
+      "timing_scope": {
+        "contract": "d1-production-decision-scopes-v1",
+        "elapsed": "Sum of raw production cleanup/read/finish/request or LIN progress/guard regions. Existing polling waits, observer recorder and explicit injected SDK-double latency paused; real production clock passage retained. No whole-action/end-to-end/physical-latency claim. Empty-hook overhead retained.",
+        "send_intervals_ns": "Actual raw consecutive command-entry timestamps per scenario; [] means fewer than two actual sends. Observer intervals also retained separately.",
+        "evidence_proposal": ".agents/state-refactor-20261020/d1/P0/apparatus-proposal.json"
+      }
+    },
+    "native_force_window": {
+      "entry": [
+        "build/jaka_driver/state_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/native_force_window.json",
+      "build_receipt": "build/jaka_driver/state_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "action_lifecycle": {
+      "entry": [
+        "build/massage_motion/execution_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/action_lifecycle.json",
+      "build_receipt": "build/massage_motion/execution_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "pending_mode": {
+      "entry": [
+        "build/massage_jaka/compliance_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/pending_mode.json",
+      "build_receipt": "build/massage_jaka/compliance_refactor_benchmark.build.json",
+      "isolation": "external",
+      "status": "source_prepared_required_async_worker_metrics_open",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {
+          "allocations": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "threads": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "locks": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "sdk_calls": {
+            "applicable": false,
+            "reason": "Service adapter/fake backend only; vendor leaf SDK absent. Actual service/native receives and STATE reads retained separately, never a synthetic leaf zero."
+          }
+        }
+      },
+      "runtime_receipt": ".agents/state-refactor-20261020/a2/P0/benchmark_runtime_pending_mode.json",
+      "observer_entry": [
+        "build/massage_jaka/compliance_refactor_benchmark_observer"
+      ],
+      "measurement_boundary": "caller public-call wall diagnostics; async-worker A/L/T coverage unresolved; no performance acceptance",
+      "parity_status": "not_executed; full actual identity/order/transport work retained; no comparable-trace waiver"
+    },
+    "compliance_receipt": {
+      "entry": [
+        "build/massage_jaka/compliance_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/compliance_receipt.json",
+      "build_receipt": "build/massage_jaka/compliance_refactor_benchmark.build.json",
+      "isolation": "external",
+      "status": "source_prepared_required_async_worker_metrics_open",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {
+          "allocations": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "threads": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "locks": {
+            "applicable": true,
+            "reason": "Required across real selected async-worker scopes; current caller TLS diagnostic is incomplete and output remains null/INCONCLUSIVE."
+          },
+          "sdk_calls": {
+            "applicable": false,
+            "reason": "Service adapter/fake backend only; vendor leaf SDK absent. Actual service/native receives and STATE reads retained separately, never a synthetic leaf zero."
+          }
+        }
+      },
+      "runtime_receipt": ".agents/state-refactor-20261020/a2/P0/benchmark_runtime_compliance_receipt.json",
+      "observer_entry": [
+        "build/massage_jaka/compliance_refactor_benchmark_observer"
+      ],
+      "measurement_boundary": "caller public-call wall diagnostics; async-worker A/L/T coverage unresolved; no performance acceptance",
+      "parity_status": "not_executed; full actual identity/order/transport work retained; no comparable-trace waiver"
+    },
+    "client_attempts": {
+      "entry": [
+        "build/massage_task_client/protocol_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/client_attempts.json",
+      "build_receipt": "build/massage_task_client/protocol_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "task_normalization": {
+      "entry": [
+        "build/massage_task/task_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/task_normalization.json",
+      "build_receipt": "build/massage_task/task_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "task_boundaries": {
+      "entry": [
+        "build/massage_task/task_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/task_boundaries.json",
+      "build_receipt": "build/massage_task/task_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "position_run": {
+      "entry": [
+        "build/massage_task/task_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/position_run.json",
+      "build_receipt": "build/massage_task/task_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "force_press_stage": {
+      "entry": [
+        "build/massage_task/task_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/force_press_stage.json",
+      "build_receipt": "build/massage_task/task_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "recorder_enqueue": {
+      "entry": [
+        "build/massage_task/recorder_refactor_benchmark"
+      ],
+      "input": "scripts/refactor/inputs/recorder_enqueue.json",
+      "build_receipt": "build/massage_task/recorder_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "pending_adapter_and_baseline_backport",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null
+        },
+        "metrics": {}
+      },
+      "runtime_receipt": "benchmark_runtime.json"
+    },
+    "mujoco_session": {
+      "entry": [
+        "{python}",
+        "src/massage_mujoco/test/session_refactor_benchmark.py"
+      ],
+      "input": "scripts/refactor/inputs/mujoco_session.json",
+      "build_receipt": "build/massage_mujoco/session_refactor_benchmark.build.json",
+      "isolation": "pure",
+      "status": "linked_adapter_ready_pending_independent_measurement_review_and_controller_release",
+      "metric_contract": {
+        "review": {
+          "status": "pending",
+          "reviewer": null,
+          "scope": "New linked T/A/D measurement apparatus needs independent review; historical v2 approval does not approve this apparatus or release measurements."
+        },
+        "metrics": {
+          "allocations": {
+            "applicable": true,
+            "reason": "Actual positive Memray events/n_allocations in this sample allocations_unwrapped child, trace_python_allocators=True. Original builtin RLock, original runtime methods and Thread.start; no observer/tick clock. Unchanged production _advance origin boundary excludes apparatus-top and action-worker wait origin. No size/NumPy exemption or cold-event removal. Three raw files, all-positive JSON, total/type/source/thread partitions retained; no subtraction."
+          },
+          "sdk_calls": {
+            "applicable": false,
+            "reason": "Pure MuJoCo adapter has no SDK integration; no SDK imported or called."
+          },
+          "threads": {
+            "applicable": true,
+            "reason": "This sample observer_diagnostic child intercepts actual Thread.start only during the fixed _advance regions. Its precreated action worker starts before each region and must retain identity and join. No observer values can populate another sample or contribute timing/allocation values."
+          },
+          "locks": {
+            "applicable": true,
+            "reason": "This sample observer_diagnostic child forwards the SAME original builtin node RLock, counts actual control-thread acquisitions, and separately retains all-thread and worker counts. Headless nullcontext; internal MuJoCo locks remain outside the declared metric. Source review must still exclude new production locks/threads/synchronization responsibility changes."
+          }
+        }
+      },
+      "runtime_receipt": "benchmark_runtime.json",
+      "measurement_modes": [
+        "timing_unwrapped",
+        "allocations_unwrapped",
+        "observer_diagnostic"
+      ],
+      "mode_schema_version": 2,
+      "apparatus_version": "r2-linked-v2",
+      "metric_modes": {
+        "elapsed_ns": "timing_unwrapped",
+        "allocations": "allocations_unwrapped",
+        "threads": "observer_diagnostic",
+        "locks": "observer_diagnostic",
+        "send_intervals_ns": "observer_diagnostic"
+      },
+      "region": {
+        "method": "MujocoNode._advance",
+        "scenario_ticks": [
+          [
+            "reserved_interrupt",
+            0
+          ],
+          [
+            "success",
+            10
+          ],
+          [
+            "interrupt",
+            4
+          ],
+          [
+            "timeout",
+            20
+          ]
+        ],
+        "total_ticks": 34
+      },
+      "gc_policy": {
+        "generation": 2,
+        "collections_per_running_scenario": 1,
+        "collections_reserved_scenario": 0,
+        "enabled_and_thresholds": "unchanged"
+      },
+      "shared_contract": "scripts/refactor/linked_contract.py"
+    }
+  }
+}

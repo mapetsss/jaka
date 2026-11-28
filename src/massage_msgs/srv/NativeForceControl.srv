@@ -1,0 +1,76 @@
+uint8 START=1
+uint8 STOP=2
+uint8 STATE=3
+# 校验、写入、读回并恢复原生力控配置，整个过程不启用力控模式。
+uint8 CONFIGURE=4
+uint8 BEGIN_RELEASE=5
+uint8 COMPLETE_RELEASE=6
+# 独立的小力回切核验；不构成业务 ForceReady，也不修改 mode_switch_confirmed。
+# 驱动只接受受限 world -Z、0.5～2N、预接触位及严格释放租约。
+uint8 COMMISSION=7
+uint8 command
+string session_id
+# 用于 START/CONFIGURE/COMMISSION：0 表示工具坐标系，1 表示世界坐标系；法向跟踪始终为 0。
+int32 frame
+bool[6] enabled_axes
+float64[6] damping
+float64[6] rebound
+float64[6] target_wrench
+float64[6] maximum_world_wrench
+float64[6] maximum_absolute_wrench
+float64 compliance_speed_mm_s
+float64 compliance_angular_speed_rad_s
+float64 approach_speed_mm_s
+float64 approach_angular_speed_rad_s
+# 限值作用于整个力控会话，包括参考运动 Action 之间的间隔。
+float64 maximum_displacement_mm
+float64 timeout
+# 严格按压租约在 STOP 后仍保留控制权，直至通过测量确认脱离。
+bool require_release_confirmation false
+bool mode_switch_confirmed false
+bool sensor_frame_confirmed false
+int32 expected_tool_id
+# 类型 3 的传感器补偿数据随柜端力控坐标系变化；严格租约要求 TCP 力矩参考点为 1。
+float64[3] surface_position_mm
+float64 surface_uncertainty_mm
+float64 minimum_release_clearance_mm
+float64 maximum_press_depth_mm
+float64 maximum_lateral_displacement_mm
+float64 maximum_release_distance_mm
+float64 release_speed_mm_s
+float64 release_acceleration_mm_s2
+float64 release_force_threshold
+float64 release_torque_threshold
+float64 release_confirmation_duration
+float64 release_timeout
+float64 feedback_timeout
+# 取 +1 或 -1，将世界坐标系 Z 轴力反馈转换为正值压缩力。
+float64 compressive_force_sign
+---
+bool success
+int32 error_code
+string message
+string session_id
+bool mode_valid
+bool force_control_enabled
+bool motion_active
+bool faulted
+bool stopping
+bool release_active
+bool recovery_required
+bool stop_confirmed
+bool force_disabled
+bool configuration_restored
+bool unloaded
+bool separated
+# Compatibility alias for the HOST first-read time, not sensor sampling.
+int64 sampled_at_unix_ns
+massage_msgs/FeedbackReadBatch read_batch
+int64 response_send_monotonic_ns
+int64 response_send_unix_ns
+# Read-only shutdown evidence. Zero means no successful stop_move response sent.
+# This receipt proves request handling only; fresh physical state is still required.
+int64 stop_move_response_monotonic_ns
+bool control_released
+float64[3] tcp_position_mm
+float64[6] world_wrench

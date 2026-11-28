@@ -1,0 +1,66 @@
+uint8 LINEAR=1
+uint8 CIRCULAR=2
+
+string request_id
+# 自由空间运动时留空；否则必须匹配驱动当前有效的力控租约。
+string force_session_id
+# Independent position-contact lease; mutually exclusive with force_session_id.
+string guarded_position_id
+uint8 GUARDED_DOWN=0
+uint8 GUARDED_RETURN=1
+uint8 GUARDED_FINAL_RELEASE=2
+uint8 guarded_position_purpose
+uint8 REFERENCE_NORMAL=0
+uint8 REFERENCE_RELEASE=1
+# 释放运动是在保留接触租约的情况下，沿外法向执行单段 LIN。
+uint8 reference_purpose
+uint8 motion_type
+# SDK CartesianPose：x/y/z 的单位为 mm，rx/ry/rz 的单位为 rad。
+float64[6] target_pose
+float64[6] midpoint_pose
+# 仅用于 CIRCULAR：0 保持现有的单段圆弧行为。
+# 整数 1～20 表示完整圆的圈数，结束时回到起始位姿。
+# 完整圆当前要求模式为 0，且起点、中间点、终点的姿态一致。
+float64 circle_count
+# 仅用于 LINEAR：0 表示单段运动；1～20 表示排队执行目标位置与起始位置之间的往返周期数。
+# 返回位置仅在开始时采集一次；终点容差不表示轨迹平滑衔接。
+uint32 linear_cycle_count
+# 仅用于自由空间 LIN 周期；确认到位后在目标位置保持，时长为 0～5 秒。
+float64 linear_hold_duration
+uint8 circle_mode
+bool has_midpoint
+float64 speed
+float64 acceleration
+# Version 0 retains legacy commands without a peak/ramp envelope. Version 1 is retired.
+# Version 2 uses one complete CIRC with 1..20 circles and one start/end ramp envelope.
+uint8 profile_version 0
+# Profile requires unchanged read rapid rate and known approach speed >= effective peak.
+float64 expected_rapid_rate 0.0
+float64 profile_ramp_duration_s 0.0
+float64 orientation_speed
+float64 orientation_acceleration
+float64 translation_tolerance
+float64 rotation_tolerance
+float64 timeout
+---
+bool success
+# 仅确认运动停止；力控关闭和卸力仍需分别确认。
+bool stop_confirmed
+int32 sdk_error_code
+float64 translation_error
+float64 rotation_error
+string message
+---
+uint8 PHASE_MOVING=0
+uint8 PHASE_HOLDING=1
+uint8 phase
+uint32 current_cycle
+float64 hold_elapsed
+float64 elapsed
+bool in_position
+int32 queue_depth
+float64 translation_error
+float64 rotation_error
+bool powered
+bool enabled
+int32 controller_error_code

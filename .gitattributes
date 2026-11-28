@@ -1,0 +1,3 @@
+# Archived Markdown keeps its exact original bytes, including hard line breaks.
+# Active documentation and code retain Git's default whitespace checks.
+docs/history/*/docs/*.md whitespace=-blank-at-eol

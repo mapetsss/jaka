@@ -1,0 +1,8 @@
+string task_id
+uint64 expected_revision
+uint32 first_replaced_segment
+massage_msgs/TechniqueSegment[] replacement_segments
+---
+bool accepted
+uint64 applied_revision
+string message

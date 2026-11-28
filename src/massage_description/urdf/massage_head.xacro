@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    当前固定链：旧底座 -> PETG新底座 -> A/B硅胶头 -> 未加载TCP。
+    旧毫米制网格与已转换工具Z轴/米制的新网格分别表达，不能共用缩放/偏移。
+    config/tool_assembly.yaml 是装配输入；各惯性为有来源的均匀密度估算。
+  -->
+  <xacro:macro name="massage_part_inertial" params="part">
+    <inertial>
+      <origin xyz="${part.center_local_m[0]} ${part.center_local_m[1]} ${part.center_local_m[2]}" rpy="0 0 0"/>
+      <mass value="${part.mass_kg}"/>
+      <inertia ixx="${part.inertia_center_kg_m2[0][0]}"
+          ixy="${part.inertia_center_kg_m2[0][1]}" ixz="${part.inertia_center_kg_m2[0][2]}"
+          iyy="${part.inertia_center_kg_m2[1][1]}" iyz="${part.inertia_center_kg_m2[1][2]}"
+          izz="${part.inertia_center_kg_m2[2][2]}"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="massage_head" params="parent_link">
+    <xacro:property name="tool" value="${xacro.load_yaml('$(find massage_description)/config/tool_assembly.yaml')}"/>
+    <xacro:property name="geometry" value="${tool.geometry}"/>
+    <xacro:property name="massage_mesh_origin" value="${geometry.legacy_mesh_xyz_m[0]} ${geometry.legacy_mesh_xyz_m[1]} ${geometry.legacy_mesh_xyz_m[2]}"/>
+    <xacro:property name="massage_mesh_rpy" value="${geometry.legacy_mesh_rpy_rad[0]} ${geometry.legacy_mesh_rpy_rad[1]} ${geometry.legacy_mesh_rpy_rad[2]}"/>
+    <xacro:property name="massage_mesh_scale" value="${geometry.legacy_mesh_scale[0]} ${geometry.legacy_mesh_scale[1]} ${geometry.legacy_mesh_scale[2]}"/>
+
+    <link name="massage_base_link">
+      <visual>
+        <origin xyz="${massage_mesh_origin}" rpy="${massage_mesh_rpy}"/>
+        <geometry>
+          <mesh
+              filename="package://massage_description/${tool.parts.old_base.mesh}"
+              scale="${massage_mesh_scale}"/>
+        </geometry>
+        <material name="massage_base_color">
+          <color rgba="0.32 0.34 0.38 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${massage_mesh_origin}" rpy="${massage_mesh_rpy}"/>
+        <geometry>
+          <mesh
+              filename="package://massage_description/${tool.parts.old_base.mesh}"
+              scale="${massage_mesh_scale}"/>
+        </geometry>
+      </collision>
+      <xacro:massage_part_inertial part="${tool.parts.old_base}"/>
+    </link>
+    <joint name="ft_sensor_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${parent_link}"/>
+      <child link="massage_base_link"/>
+    </joint>
+
+    <!-- This link shares the flange origin; only its metre mesh is at Z=10 mm. -->
+    <link name="massage_spacer_link">
+      <visual>
+        <origin xyz="0 0 ${geometry.legacy_base_height_m}" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://massage_description/${tool.parts.new_spacer.mesh}" scale="1 1 1"/>
+        </geometry>
+        <material name="massage_spacer_petg"><color rgba="0.45 0.45 0.48 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${geometry.legacy_base_height_m}" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://massage_description/${tool.parts.new_spacer.mesh}" scale="1 1 1"/>
+        </geometry>
+      </collision>
+      <xacro:massage_part_inertial part="${tool.parts.new_spacer}"/>
+    </link>
+    <joint name="massage_spacer_mount_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="massage_base_link"/>
+      <child link="massage_spacer_link"/>
+    </joint>
+
+    <link name="massage_head_link">
+      <visual>
+        <origin xyz="${massage_mesh_origin}" rpy="${massage_mesh_rpy}"/>
+        <geometry>
+          <mesh
+              filename="package://massage_description/${tool.parts.current_head.mesh}"
+              scale="${massage_mesh_scale}"/>
+        </geometry>
+        <material name="massage_head_color">
+          <color rgba="0.2 0.6 0.8 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${massage_mesh_origin}" rpy="${massage_mesh_rpy}"/>
+        <geometry>
+          <mesh
+              filename="package://massage_description/${tool.parts.current_head.mesh}"
+              scale="${massage_mesh_scale}"/>
+        </geometry>
+      </collision>
+      <xacro:massage_part_inertial part="${tool.parts.current_head}"/>
+    </link>
+    <joint name="massage_head_mount_joint" type="fixed">
+      <origin xyz="0 0 ${geometry.spacer_thickness_m}" rpy="0 0 0"/>
+      <parent link="massage_spacer_link"/>
+      <child link="massage_head_link"/>
+    </joint>
+
+    <!-- Keep the legacy local tip offset: the head mount adds the spacer once. -->
+    <link name="massage_tool_tip"/>
+    <joint name="massage_tool_tip_joint" type="fixed">
+      <origin xyz="${geometry.legacy_tip_xyz_m[0]} ${geometry.legacy_tip_xyz_m[1]} ${geometry.legacy_tip_xyz_m[2]}" rpy="${geometry.tcp_rpy_rad[0]} ${geometry.tcp_rpy_rad[1]} ${geometry.tcp_rpy_rad[2]}"/>
+      <parent link="massage_head_link"/>
+      <child link="massage_tool_tip"/>
+    </joint>
+  </xacro:macro>
+</robot>

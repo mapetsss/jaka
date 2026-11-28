@@ -1,0 +1,7 @@
+# 控制器全局运动速度倍率，有效范围为 (0, 1]。
+float64 rapid_rate
+---
+bool success
+int32 error_code
+float64 actual_rapid_rate
+string message

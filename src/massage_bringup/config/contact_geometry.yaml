@@ -1,0 +1,47 @@
+# 接触入口配置。数值示例可改；false仍表示现场事实尚未确认。
+# 目标力唯一默认在contact_defaults.yaml，Action force=0时读取它。
+# 长度 mm、速度 mm/s、加速度 mm/s²、时间 s；profile内部沿用SI。
+# MBS来源单元格、近似值映射和工程示例依据见 docs/architecture/technique-parameter-limits.md。
+/**:
+  ros__parameters:
+    current_technique:
+      frame_id: world
+      normal: [0.0, 0.0, 1.0]       # 受压表面向自由空间
+      tangent: [0.0, 1.0, 0.0]      # 推方向/螺旋第一条半径
+      push_length_mm: 20.0          # 旧格式示例；新调用使用stroke_mm，不作200mm强制下界
+      press_maximum_travel_mm: 2.0  # 工程保护行程示例；MBS未给压入深度
+      zero_bias_confirmed: false    # 当前传感器零偏的独立确认，不自动清零
+      compensation_confirmed: false # 当前工具/载荷补偿的独立确认
+      spiral_turns: 2.0             # 工程示例；向外段圈数，向内段同圈数且旋向连续
+      spiral_clockwise: true
+      lift_mm: 6.0
+      return_speed_mm_s: 5.0
+      acceleration_mm_s2: 100.0
+      sample_period_s: 0.02
+      maximum_points: 20000
+      operation_timeout_s: 600.0    # 总墙钟预算工程示例，与区域有效动作时长上限分开
+      limits:
+        press:
+          maximum_force_n: 50.0    # 腰背部手法参数D11的参考上界；不强制20N起步
+        push:
+          maximum_length_mm: 500.0 # J5约20–50cm → 最大500mm；现场profile可更严
+          maximum_requested_duration_s: 300.0 # H5区域上界；新run_duration_s，旧cycles×duration_s
+        knead:
+          maximum_force_n: 25.0    # D3；不强制15N起步
+          maximum_radius_mm: 50.0  # J3约10cm直径 → 约50mm半径的可改工程上界
+          maximum_requested_duration_s: 300.0 # H3区域上界；新run_duration_s，旧cycles×duration_s
+    force_approach:
+      # world或tool的Z轴在本次起点冻结；其他坐标系当前不支持。
+      zero_bias_confirmed: false
+      compensation_confirmed: false
+      reference_point_confirmed: false
+      tool_transform_confirmed: false
+      expected_user_frame_id: -1
+      # 确认工具时填写 expected_tool_tcp_mm_rad: [x,y,z,rx,ry,rz]
+      velocity_scale: 0.0
+      acceleration_scale: 0.0
+      planning_timeout_s: 0.0
+      # 六轴上限、达力预算、回撤参数来自选定press_force profile。
+      # 旧profile针对10N固定硅胶测试，1N默认与其contact_threshold=2N
+      # 不兼容；选择/编写当前现场profile并核对min/max/threshold/tolerance，
+      # 不通过仅修改ready=true跳过参数一致性检查。

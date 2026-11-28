@@ -1,0 +1,18 @@
+# Original approach identity plus a fresh explicit recovery command ID.
+string task_id
+uint64 revision
+string recovery_id
+---
+bool success
+string message
+bool stop_confirmed
+bool unloaded
+bool separated
+bool blocked
+bool actual_pose_valid
+geometry_msgs/PoseStamped actual_pose
+---
+string stage
+float64 projected_force_n
+float64 travel_mm
+float64 elapsed_s

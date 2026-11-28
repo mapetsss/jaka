@@ -1,0 +1,10 @@
+{
+  "initial_positions": [0.0, 1.4, -1.4, 1.4, 1.4, 0.0],
+  "duration": 0.05,
+  "scenarios": [
+    {"name": "reserved_interrupt", "offset": [0, 0, 0, 0, 0, 0], "ticks": 0},
+    {"name": "success", "offset": [0, 0, 0, 0, 0, 0], "ticks": 10},
+    {"name": "interrupt", "offset": [0.01, 0, 0, 0, 0, 0], "ticks": 4},
+    {"name": "timeout", "offset": [0.01, 0, 0, 0, 0, 0], "ticks": 20}
+  ]
+}

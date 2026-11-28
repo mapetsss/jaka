@@ -1,0 +1,5 @@
+int16 tool_num
+---
+bool success
+int32 error_code
+string message

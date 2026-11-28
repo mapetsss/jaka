@@ -1,0 +1,23 @@
+---
+bool success
+int32 error_code
+string message
+bool force_control_enabled
+# 表示本次 SDK 会话中最后一次成功的手动导纳命令，不代表柜端恒力模式的实测状态。
+# 控制权信息仅用于诊断。
+bool manual_admittance_commanded
+bool control_idle
+int32 force_control_frame
+int32 sensor_compensation
+int32 compliance_type
+float64 compliance_linear_speed_limit_mm_s
+float64 compliance_angular_speed_limit_rad_s
+float64 approach_linear_speed_limit_mm_s
+float64 approach_angular_speed_limit_rad_s
+string control_owner
+float64[6] soft_limits
+int32[6] axis_options
+float64[6] maximum_speed_wrench
+float64[6] constant_wrench
+int32[6] normal_track
+float64[6] rebound_wrench

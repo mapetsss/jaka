@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 显式仿真候选，不自动加载。Humble Action 服务端内部锁可能使较长
+     的回复等待延迟取消；此设置不要求启用 RMW_FASTRTPS_USE_QOS_FROM_XML。 -->
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <profiles>
+    <publisher profile_name="rr/massage_task/execute_technique_task/_action/send_goalReply">
+      <qos><reliability><max_blocking_time><sec>1</sec><nanosec>0</nanosec></max_blocking_time></reliability></qos>
+    </publisher>
+  </profiles>
+</dds>

@@ -1,0 +1,4 @@
+uint64 revision
+geometry_msgs/Vector3 surface_normal
+geometry_msgs/Vector3 tangent_direction
+string profile

@@ -1,0 +1,61 @@
+# SI units; fill from approved fixture measurements. This template cannot execute.
+technique_task_real_node:
+  ros__parameters:
+    press_force:
+      ready: false
+      mode_switch_confirmed: false
+      sensor_frame_confirmed: false
+      scene_confirmed: false
+      no_contact_confirmed: false
+      id: ""
+      point_id: ""
+      scene_object_id: ""
+      revision: 0
+      tool_id: -1
+      surface: [.nan, .nan, .nan]
+      fixture_center: [.nan, .nan, .nan]
+      fixture_size: [0.0, 0.0, 0.0]
+      maximum_wrench: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      maximum_sensor_wrench: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      maximum_cycles: 1
+      return_to_standby: false
+      point_tolerance: 0.0
+      surface_uncertainty: 0.0
+      tcp_uncertainty: 0.0
+      margin: 0.0
+      clearance: 0.0
+      position_tolerance: 0.0
+      minimum_clearance: 0.0
+      maximum_depth: 0.0
+      maximum_lateral: 0.0
+      maximum_joint_displacement: 0.0
+      maximum_total_displacement: 0.0
+      maximum_release_distance: 0.0
+      minimum_force: 0.0
+      maximum_target_force: 0.0
+      maximum_normal_force: 0.0
+      contact_threshold: 0.0
+      release_threshold: 0.0
+      release_torque_threshold: 0.0
+      contact_duration: 0.0
+      stable_tolerance: 0.0
+      stable_duration: 0.0
+      hold_tolerance: 0.0
+      unstable_grace: 0.0
+      hold_wall_margin: 0.0
+      release_confirmation_duration: 0.0
+      search_timeout: 0.0
+      build_timeout: 0.0
+      release_timeout: 0.0
+      session_timeout: 0.0
+      feedback_timeout: 0.0
+      load_speed: 0.0
+      load_acceleration: 0.0
+      release_speed: 0.0
+      release_acceleration: 0.0
+      compliance_speed: 0.0
+      angular_speed: 0.0
+      damping: 0.0
+      rebound: 0.0
+      compressive_force_sign: 0.0
+      native_force_sign: 0.0

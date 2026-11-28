@@ -1,0 +1,7 @@
+/**:
+  ros__parameters:
+    # 必须按现场配置确认，无接触/进场证据不由力控关闭代替。
+    flow_free_space_confirmed: true
+    # flow_ready_joint_positions 未配置（节点保留空目标并拒绝进入预备位）。
+    # 现场确认后添加该字段：按 joint_1 ... joint_6 顺序填写6个 rad 浮点数。
+    # 不以 work/start 代替，不在 ROS Humble YAML 中写无法解析的空数组。

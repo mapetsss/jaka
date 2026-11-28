@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>likon_native_force</name>
+  <version>0.1.0</version>
+  <description>Offline native force scheduling/supervision and existing controller boundary.</description>
+  <maintainer email="3432674139@qq.com">xieffield</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>massage_motion</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,82 @@
+technique_task_real_node:
+  ros__parameters:
+    robot_state_timeout: 0.160
+    press_force:
+      ready: false
+      mode_switch_confirmed: false
+      sensor_frame_confirmed: true
+      scene_confirmed: true
+      no_contact_confirmed: false
+      id: press_fixed_silicone_10n_3x5s_20261018
+      point_id: precontact_candidate_20261004
+      scene_object_id: press_precontact_patch_20261004
+      revision: 9
+      tool_id: 1
+      surface:
+      - -0.396629526
+      - -0.165654523
+      - 0.072686864
+      fixture_center:
+      - -0.396629526
+      - -0.165654523
+      - 0.067686864
+      fixture_size:
+      - 0.07
+      - 0.07
+      - 0.012
+      maximum_wrench:
+      - 5.0
+      - 5.0
+      - 13.0
+      - 1.0
+      - 1.0
+      - 1.0
+      maximum_sensor_wrench:
+      - 5.0
+      - 5.0
+      - 15.0
+      - 1.0
+      - 1.0
+      - 1.0
+      maximum_cycles: 3
+      return_to_standby: false
+      point_tolerance: 0.0005
+      surface_uncertainty: 0.001
+      tcp_uncertainty: 0.0002
+      margin: 0.0005
+      clearance: 0.005
+      position_tolerance: 0.0005
+      minimum_clearance: 0.002
+      maximum_depth: 0.002
+      maximum_lateral: 0.001
+      maximum_joint_displacement: 0.04
+      maximum_total_displacement: 0.01
+      maximum_release_distance: 0.012
+      minimum_force: 10.0
+      maximum_target_force: 10.0
+      maximum_normal_force: 13.0
+      contact_threshold: 2.0
+      release_threshold: 1.0
+      release_torque_threshold: 0.1
+      contact_duration: 0.15
+      stable_tolerance: 1.0
+      stable_duration: 0.3
+      hold_tolerance: 2.0
+      unstable_grace: 0.5
+      hold_wall_margin: 2.0
+      release_confirmation_duration: 0.3
+      search_timeout: 5.0
+      build_timeout: 5.0
+      release_timeout: 5.0
+      session_timeout: 25.0
+      feedback_timeout: 0.160
+      load_speed: 0.002
+      load_acceleration: 0.06
+      release_speed: 0.008
+      release_acceleration: 0.06
+      compliance_speed: 0.001
+      angular_speed: 0.01
+      damping: 20.0
+      rebound: 0.0
+      compressive_force_sign: 1.0
+      native_force_sign: -1.0

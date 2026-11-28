@@ -1,0 +1,28 @@
+# JAKA 力控模式要求的传感器补偿状态。
+int32 sensor_compensation
+# 0 表示关闭，1 表示恒力柔顺，2 表示速度柔顺。
+int32 compliance_type
+# JAKA SDK 的线速度单位为毫米每秒。
+float64 compliance_linear_speed_limit_mm_s
+float64 compliance_angular_speed_limit_rad_s
+float64 approach_linear_speed_limit_mm_s
+float64 approach_angular_speed_limit_rad_s
+# Empty for normal configuration. Explicit recovery is a new operation.
+string restore_of_operation_id
+string expected_current_context_json
+string[] selected_groups
+---
+bool success
+int32 error_code
+string message
+int32 actual_sensor_compensation
+int32 actual_compliance_type
+float64 actual_compliance_linear_speed_limit_mm_s
+float64 actual_compliance_angular_speed_limit_rad_s
+float64 actual_approach_linear_speed_limit_mm_s
+float64 actual_approach_angular_speed_limit_rad_s
+# Two-stage contract: success only means finite observation confirmed. An
+# acknowledged configuration returns success=false/result=...pending, SDK code0.
+string operation_id
+string result
+string operation_json

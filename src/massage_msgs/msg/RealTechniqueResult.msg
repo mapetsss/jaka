@@ -1,0 +1,25 @@
+bool success
+string error_code
+string message
+string goal_identity
+uint64 requested_cycles
+uint64 completed_cycles
+float64 requested_duration_s
+float64 planned_duration_s
+float64 actual_duration_s
+float64 requested_maximum_force_n
+string force_role
+bool force_input_applied
+bool observed_peak_force_valid
+float64 observed_peak_force_n
+bool extended
+string[] reasons
+bool actual_exit_valid
+geometry_msgs/PoseStamped actual_exit
+bool stop_confirmed
+bool recovery_required
+string control_identity
+
+# Outer force preparation is separate from effective technique repetitions.
+float64 preparation_duration_s
+bool preparation_succeeded

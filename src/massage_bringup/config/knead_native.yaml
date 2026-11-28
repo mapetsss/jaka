@@ -1,0 +1,11 @@
+# 旧 massage_air_real 匀速/rpm 兼容入口；不是正式逐圈profile入口。
+# 默认尺寸更新；旧rpm/acceleration含义保持，历史真机证据不覆盖新尺寸。
+# 使用原 massage_air_real.launch.py technique:=knead；命令行显式参数优先。
+# 不包含上电、使能或execute开关；启动默认仍然只规划。
+knead:
+  diameter_mm: 25.0           # 直径25mm，即半径12.5mm
+  rpm: 60.0                  # 请求60圈/分钟，参考周期1s
+  cycles: 10                 # 一次原生多圈CIRC执行10圈
+  acceleration_mm_s2: 500.0
+  travel_speed_mm_s: 50.0     # 用户要求三种手法统一默认转场档位50
+  travel_acceleration_scale: 0.60

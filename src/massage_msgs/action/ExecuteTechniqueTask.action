@@ -1,0 +1,46 @@
+uint8 ENVIRONMENT_SIMULATION=0
+uint8 ENVIRONMENT_REAL=1
+uint8 EXECUTION_PLAN_ONLY=0
+uint8 EXECUTION_FREE_SPACE=1
+uint8 EXECUTION_COMPLIANT_CONTACT=2
+
+string task_id
+uint64 revision
+uint8 environment
+uint8 execution_mode
+bool execute
+bool parameters_confirmed
+# 通信探测使用与任务相同的 send_goal 请求与响应端点；即使任务字段格式错误，也始终拒绝。
+# 探测不预留控制权，不进行规划或执行。
+bool communication_probe
+massage_msgs/TechniqueSegment[] segments
+---
+bool success
+uint8 final_phase
+string task_id
+uint64 task_revision
+uint32 completed_segments
+uint32 completed_repetitions
+uint32 completed_cycles
+# PlanOnly 的已规划周期；completed_* 保持 0，实际执行模式此字段为 0。
+uint32 planned_cycles
+bool stop_confirmed
+bool recovery_confirmed
+bool recovery_required
+massage_msgs/PressContactState contact
+string message
+---
+uint8 phase
+string task_id
+uint64 task_revision
+uint32 current_segment_index
+string current_segment_id
+uint32 current_repetition
+uint32 completed_cycles
+uint32 total_cycles
+bool cycle_progress_known
+uint32 completed_segments
+bool stop_confirmed
+bool recovery_confirmed
+massage_msgs/PressContactState contact
+string message

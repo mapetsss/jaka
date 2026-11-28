@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "case": "linear_cycle",
+  "region_contract": "d1-production-decision-scopes-v1",
+  "fixture_note": "1 microsecond positive hold is fixture input, never a production default. Existing 50 ms polling and real clock unchanged. Cancel uses public request_stop at first loop after actual hold_enter.",
+  "scenarios": [
+    {"name": "positive_hold_two_cycles", "cycles": 2, "hold_s": 0.000001, "success": true, "sends": 4},
+    {"name": "zero_hold_two_cycles", "cycles": 2, "hold_s": 0, "success": true, "sends": 4},
+    {"name": "cancel_inside_hold_no_return", "cycles": 2, "hold_s": 5, "cancel": true, "success": false, "sends": 1},
+    {"name": "hold_drift_no_return", "cycles": 1, "hold_s": 5, "drift": true, "success": false, "sends": 1},
+    {"name": "hold_missing_feedback_no_return", "cycles": 1, "hold_s": 5, "missing": true, "success": false, "sends": 1},
+    {"name": "hold_stale_feedback_no_return", "cycles": 1, "hold_s": 5, "stale": true, "success": false, "sends": 1}
+  ]
+}

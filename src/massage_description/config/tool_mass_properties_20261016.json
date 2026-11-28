@@ -1,0 +1,306 @@
+{
+  "date": "2026-10-16",
+  "status": "uniform_density_geometric_estimate_not_calibrated",
+  "user_inputs": {
+    "old_base_g": 20,
+    "new_spacer_g": 20,
+    "combined_g": 57,
+    "head_g": 37,
+    "head_mass_basis": "57 g combined minus user-confirmed new spacer 20 g",
+    "spacer_material": "PETG",
+    "head_material": "A/B cured silicone",
+    "head_hardness_raw": "皓氏硬度20d",
+    "head_hardness_scale": "Shore D",
+    "head_hardness_value": 20
+  },
+  "assumptions": [
+    "old base unchanged; head nominal geometry unchanged",
+    "full 10 mm coaxial spacer with orientation shown in prior plan",
+    "each part mass homogenized over its modeled volume; no independent infill/void/fastener mass distribution",
+    "silicone treated as undeformed rigid equivalent for inertia only; hardness not used in inertia calculation"
+  ],
+  "frame_convention": "right-handed flange axes; inertias about each stated COM, axes parallel to flange; URDF inertial rpy=0",
+  "sources": [
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/sources/mass_property_inputs/massage_head.original.xacro",
+      "sha256": "171ad3325e7ea05106c35bb79824834340bebc93216ff8ddeafc29615a32091e"
+    },
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/evidence/step_analysis.json",
+      "sha256": "07625561b65267c1019cf1e8d4cf8dbe346521464c871f831d74e6446d8e08c9"
+    },
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/sources/基座(1).STEP",
+      "sha256": "5b6da8cf8ad8d7fd996d17c9a7fd11db54d73eee05eb1859f7fe37209f94280f"
+    },
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/sources/mass_property_inputs/massage_base.original.stl",
+      "sha256": "3502b0d51f1a233fb993e305621cb1801be33a505abb9b44bce709b979306258"
+    },
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/sources/mass_property_inputs/massage_head.original.stl",
+      "sha256": "e12541b917b7c5fa92919d709b766f9b9b912911973cfb3d7a3f52425bd6c9b1"
+    },
+    {
+      "path": "/home/robot/Documents/ChatGPT/A/lkc_tool_spacer_plan_20261016/converted/spacer_tool_z_axis_m.stl",
+      "sha256": "28b9c70fe2d44839c7953fbbd67ecc9ec722d30b40a10625569cac5e03858109"
+    }
+  ],
+  "equations": {
+    "rotation": "I_tool=R*I_cad*R.T",
+    "exact_mass_scaling": "I_spacer_kg_m2=R*G_mm5*R.T*(0.020/V_mm3)*1e-6",
+    "head_mass_scaling": "I_head_new=I_head_old*(0.037/0.030)",
+    "assembly": "C=sum(m*c)/M; I_C=sum(I_i+m_i*((d_i.d_i)*E-d_i*d_i.T))"
+  },
+  "parts": [
+    {
+      "name": "old_base",
+      "link": "massage_base_link",
+      "mass_kg": 0.02,
+      "material": "unchanged",
+      "center_local_m": [
+        0.0,
+        0.0,
+        0.00493318005
+      ],
+      "center_flange_m": [
+        0.0,
+        0.0,
+        0.00493318005
+      ],
+      "link_origin_flange_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inertia_center_kg_m2": [
+        [
+          5.06281538768e-06,
+          8.84190665808e-18,
+          6.01674621521e-16
+        ],
+        [
+          8.84190665808e-18,
+          5.06281543293e-06,
+          -5.57544330528e-16
+        ],
+        [
+          6.01674621521e-16,
+          -5.57544330528e-16,
+          9.79617484363e-06
+        ]
+      ]
+    },
+    {
+      "name": "new_spacer",
+      "link": "massage_spacer_link",
+      "mass_kg": 0.02,
+      "material": "PETG",
+      "center_local_m": [
+        -2.064103642829641e-19,
+        -1.6169876951204355e-18,
+        0.014932976505351792
+      ],
+      "center_flange_m": [
+        -2.064103642829641e-19,
+        -1.6169876951204355e-18,
+        0.014932976505351792
+      ],
+      "link_origin_flange_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inertia_center_kg_m2": [
+        [
+          5.071677977013358e-06,
+          1.4792193793183807e-22,
+          4.493555379254942e-22
+        ],
+        [
+          1.4792193793183807e-22,
+          5.071677977013356e-06,
+          4.43801925437464e-24
+        ],
+        [
+          4.493555379254942e-22,
+          4.43801925437464e-24,
+          9.81391233352442e-06
+        ]
+      ]
+    },
+    {
+      "name": "current_head",
+      "link": "massage_head_link",
+      "mass_kg": 0.037,
+      "material": "A/B cured silicone, user-reported Shore D 20",
+      "center_local_m": [
+        -7.3760079e-09,
+        -6.52252078e-09,
+        0.0255953313
+      ],
+      "center_flange_m": [
+        -7.3760079e-09,
+        -6.52252078e-09,
+        0.0355953313
+      ],
+      "link_origin_flange_m": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "inertia_center_kg_m2": [
+        [
+          1.0960621588275333e-05,
+          1.0413127310916e-11,
+          3.8501394074263335e-12
+        ],
+        [
+          1.0413127310916e-11,
+          1.0960826677709e-05,
+          -3.495020578051e-12
+        ],
+        [
+          3.8501394074263335e-12,
+          -3.495020578051e-12,
+          1.421055150631e-05
+        ]
+      ]
+    }
+  ],
+  "new_spacer_and_head": {
+    "mass_kg": 0.056999999999999995,
+    "center_flange_m": [
+      -4.787934952704004e-09,
+      -4.233916998111223e-09,
+      0.028345382249246244
+    ],
+    "center_flange_mm": [
+      -4.787934952704004e-06,
+      -4.233916998111223e-06,
+      28.345382249246246
+    ],
+    "inertia_center_kg_m2": [
+      [
+        2.1574937287891737e-05,
+        1.0413126686475818e-11,
+        5.828739622319736e-12
+      ],
+      [
+        1.0413126686475818e-11,
+        2.1575142377325556e-05,
+        -1.745366674993458e-12
+      ],
+      [
+        5.828739622319736e-12,
+        -1.745366674993458e-12,
+        2.402446383983568e-05
+      ]
+    ],
+    "inertia_flange_kg_m2": [
+      [
+        6.737219689467814e-05,
+        1.0413125530987825e-11,
+        1.3564542868198274e-11
+      ],
+      [
+        1.0413125530987825e-11,
+        6.737240198411223e-05,
+        5.095317081220038e-12
+      ],
+      [
+        1.3564542868198274e-11,
+        5.095317081220038e-12,
+        2.4024463839838004e-05
+      ]
+    ]
+  },
+  "total": {
+    "mass_kg": 0.077,
+    "center_flange_m": [
+      -3.5443154844691974e-09,
+      -3.1341982973031133e-09,
+      0.022264290768922543
+    ],
+    "center_flange_mm": [
+      -3.5443154844691973e-06,
+      -3.1341982973031133e-06,
+      22.264290768922542
+    ],
+    "inertia_center_kg_m2": [
+      [
+        3.4752942045350766e-05,
+        1.0413135228255725e-11,
+        7.488945912547503e-12
+      ],
+      [
+        1.0413135228255725e-11,
+        3.4753147180034664e-05,
+        -2.783545339441104e-13
+      ],
+      [
+        7.488945912547503e-12,
+        -2.783545339441104e-13,
+        3.382063868346628e-05
+      ]
+    ],
+    "inertia_flange_kg_m2": [
+      [
+        7.292173759047249e-05,
+        1.0413134372894483e-11,
+        1.3565144542819794e-11
+      ],
+      [
+        1.0413134372894483e-11,
+        7.292194272515661e-05,
+        5.09475953688951e-12
+      ],
+      [
+        1.3565144542819794e-11,
+        5.09475953688951e-12,
+        3.382063868346801e-05
+      ]
+    ]
+  },
+  "checks": {
+    "massage_base": {
+      "volume_mm3": 29147.059883525537,
+      "center_m": [
+        6.536590641956307e-10,
+        -3.2085402366100337e-10,
+        0.004933180046373904
+      ],
+      "max_inertia_difference_kg_m2": 5.059327793949936e-18
+    },
+    "massage_head": {
+      "volume_mm3": 81504.98234517161,
+      "center_m": [
+        -7.400232053309117e-09,
+        -6.497793280099438e-09,
+        0.025595331347615487
+      ],
+      "max_inertia_difference_kg_m2": 8.93226088463959e-15
+    },
+    "new_spacer_exact_vs_mesh": {
+      "volume_relative_difference": -0.0006119737757426247,
+      "inertia_relative_difference": 0.0006703589699286945,
+      "center_difference_m": [
+        1.4496554067974345e-13,
+        1.265025386512414e-13,
+        2.137412958517354e-08
+      ]
+    },
+    "summary": "mass sum; symmetric positive inertias and principal triangle inequalities; parallel-axis identity; independent STL integration checks passed"
+  },
+  "effective_homogenized_densities_g_cm3": {
+    "new_spacer": 0.6851338735776573,
+    "current_head": 0.4539599780944176
+  },
+  "nominal_tcp_flange_mm": [
+    0,
+    0,
+    60
+  ],
+  "project_modified": false,
+  "controller_written": false
+}

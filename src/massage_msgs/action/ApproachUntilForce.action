@@ -1,0 +1,29 @@
+# Pure guarded approach; never starts native force control or changes zero bias.
+string task_id
+uint64 revision
+# world/tool/tcp, or an explicitly resolved TF frame. Positive Z is resolved at start.
+string motion_frame
+int8 z_direction
+# 0 selects contact_defaults.target_force_n; positive overrides are bounded by profile.
+float64 target_force_n
+float64 speed_mm_s
+float64 maximum_distance_mm
+float64 timeout_s
+# Independent from motion sign: projection = force_sign * dot(world force, resolved positive Z).
+int8 force_sign
+float64 tolerance_n
+float64 stable_duration_s
+---
+bool success
+string message
+bool stop_confirmed
+bool target_reached
+bool contact_possible
+bool recovery_required
+bool actual_pose_valid
+geometry_msgs/PoseStamped actual_pose
+---
+string stage
+float64 projected_force_n
+float64 travel_mm
+float64 elapsed_s

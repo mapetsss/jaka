@@ -1,0 +1,10 @@
+# Controller 192.0.2.10, firmware 1.7.2_40_X64, SDK V2.2.2stable_linux.
+# Read-only audit 2026-09-09: 16 SDK FK samples, bare flange, zero frames.
+# Effective FK origins (m, rad), NOT a direct conversion of the full DH table.
+# Agreement with SDK is numerical consistency, not physical calibration accuracy.
+joint_1: {xyz: [0, 0, 0.1199285], rpy: [0, 0, 0]}
+joint_2: {xyz: [0, 0, 0], rpy: [1.5707963267948966, 0, 0]}
+joint_3: {xyz: [0.4302921, 0, 0], rpy: [0, 0, 0]}
+joint_4: {xyz: [0.3687904, 0, -0.1142673], rpy: [0, 0, 0]}
+joint_5: {xyz: [0, -0.1136415, 0], rpy: [1.5707963267948966, 0, 0]}
+joint_6: {xyz: [0, 0.1179393, 0], rpy: [-1.5707963267948966, 0, 0]}

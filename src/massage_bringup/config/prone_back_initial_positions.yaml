@@ -1,0 +1,9 @@
+# Reachable pose above the center of the prone mannequin's back.
+# massage_tool_tip = [0.65, -0.10, 0.50] m, tool +Z points world -Z.
+initial_positions:
+  joint_1: -0.3272873119
+  joint_2: 1.0684081673
+  joint_3: -0.5866098947
+  joint_4: 1.0889980542
+  joint_5: 1.5707963268
+  joint_6: 1.2435090149

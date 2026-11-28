@@ -1,0 +1,82 @@
+# 更新于2026-10-04；用户认可的候选配置，使用SI单位，尚不可接触执行。
+# 通过press_force_profile_file显式选择；launch默认仍使用空模板。
+# 表面由约5mm间隙推算，尚未独立测量。
+# 首轮Goal：目标10N，press_cycles=1，press_hold_duration=3s。
+# Goal字段须由客户端显式传入；这些注释不设置请求默认值。
+# 本轮首轮搜索/建力收紧为2mm/s、60mm/s²，释放保留8mm/s。
+# 柜端进近上限映射为2mm/s，柔顺调节保持1mm/s；10N仅CONFIGURE读回/恢复，另行2N诊断接触不能覆盖10N动态。
+# 版本3的8mm/s进近没有CONFIGURE读回证据。
+# 软件压入候选2mm，实际压入≤4mm要求的剩余2mm预留给误差及停止余量。
+# 启用前须核验表面/TCP误差与反馈/实际停止位移能够纳入预留。
+# 当前名义释放为2+5=7mm；12mm释放上限仍需核验预算。
+# 用户已确认原预接触点上方10mm净空、工具外缘至硬夹具11mm、局部70×70mm平整硅胶。
+# 间隙误差用户确认±1mm；对齐后一次无接触FT清零与5秒基线通过，2N接触及模式关闭已有有限证据，自动释放未通过。
+# 关节预算以正式入口对齐姿态后的START起点为准；135个离线IK样本不代替完整碰撞预检。
+# 2026-10-04用户确认TCP误差可容忍，安装偏差约+0.1mm；该值为安装估计，不等同综合误差上界。
+# 本轮收口按用户认可的安装误差取0.2mm工程TCP预算（0.1mm安装估计+0.1mm余量）；不是独立标定结果。
+# 简单条件预算剩0.8mm给反馈/停止；驱动监测含组合不确定性，不能据此宣称实际压入≤4mm。
+# 有线续接的空载阈值取消单样本额外位移0.252mm低于0.8mm工程预算，不能作为物理停止上界。
+# 完整PTP姿态对齐及2N诊断搜索已执行；world Fz受压为正，关闭恒力后一秒未见向内位移。
+# 两次0.5mm/s外法向释放因150ms反馈保护停止；上轮最后读回TCP Z=72.796176mm，仍接触、恒力关闭，未确认脱离。
+# 力控阶段已由用户暂停；本配置仅作为回退前工程快照保存，不作为当前实时状态或执行许可。
+# 小力诊断未使用严格释放租约；mode_switch_confirmed与ready继续false，不证明10N/8mm/s正式链通过。
+technique_task_real_node:
+  ros__parameters:
+    press_force:
+      ready: false
+      mode_switch_confirmed: false
+      sensor_frame_confirmed: true
+      scene_confirmed: true  # 用户确认的局部几何；临时场景预检后已恢复，每任务须重新建立。
+      no_contact_confirmed: false  # 小力释放未完成，当前仍接触；现场卸力后须重新读回确认。
+      id: press_fixed_silicone_10n_candidate_20261004
+      point_id: precontact_candidate_20261004
+      scene_object_id: press_precontact_patch_20261004
+      revision: 5
+      tool_id: 1
+      surface: [-0.396629526, -0.165654523, 0.072686864]
+      fixture_center: [-0.396629526, -0.165654523, 0.067686864]
+      fixture_size: [0.07, 0.07, 0.012]  # 10mm厚硅胶，Z上下各扩1mm表面误差；并非12mm物理厚度。
+      maximum_wrench: [5.0, 5.0, 13.0, 1.0, 1.0, 1.0]
+      maximum_sensor_wrench: [5.0, 5.0, 15.0, 1.0, 1.0, 1.0]
+      maximum_cycles: 1
+      return_to_standby: false
+      point_tolerance: 0.0005
+      surface_uncertainty: 0.001  # 用户确认约5mm间隙误差在±1mm内。
+      tcp_uncertainty: 0.0002  # 首轮工程预算0.2mm：用户安装估计0.1mm加0.1mm余量。
+      margin: 0.0005  # 轴向候选余量，独立于10mm硬夹具净空。
+      clearance: 0.005
+      position_tolerance: 0.0005
+      minimum_clearance: 0.002  # 组合不确定性加轴向余量须严格小于2mm。
+      maximum_depth: 0.002
+      maximum_lateral: 0.001
+      maximum_joint_displacement: 0.04  # 完整名义搜索/释放路径最大变化约0.02537rad；受力偏移仍未核验。
+      maximum_total_displacement: 0.01  # 覆盖5+2+1.5mm轴向及1mm横移的候选；TCP误差须<0.5mm。
+      maximum_release_distance: 0.012
+      minimum_force: 10.0
+      maximum_target_force: 10.0
+      maximum_normal_force: 13.0
+      contact_threshold: 2.0
+      release_threshold: 1.0
+      release_torque_threshold: 0.1
+      contact_duration: 0.15
+      stable_tolerance: 1.0
+      stable_duration: 0.3
+      hold_tolerance: 2.0
+      unstable_grace: 0.5
+      hold_wall_margin: 2.0
+      release_confirmation_duration: 0.3
+      search_timeout: 5.0
+      build_timeout: 5.0
+      release_timeout: 5.0
+      session_timeout: 25.0
+      feedback_timeout: 0.15
+      load_speed: 0.002
+      load_acceleration: 0.06
+      release_speed: 0.008
+      release_acceleration: 0.06
+      compliance_speed: 0.001
+      angular_speed: 0.01
+      damping: 20.0
+      rebound: 0.0
+      compressive_force_sign: 1.0  # world −Z小力按下，8个受载world Fz均正；中位1.774N。
+      native_force_sign: -1.0

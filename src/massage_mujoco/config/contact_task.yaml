@@ -1,0 +1,24 @@
+# Six-axis non-human MuJoCo pad task only. These gains/materials are not a
+# model of JAKA cabinet force control and are not hardware acceptance evidence.
+# Surface coordinates are explicit request inputs, never real-contact defaults.
+contact_task:
+  target_force: 1.0
+  contact_threshold: 0.5
+  force_tolerance: 0.3
+  hold_duration: 3.0
+  speed: 0.002
+  force_gain: 0.002
+  force_filter_time: 0.02
+  maximum_force: 5.0
+  maximum_torque: 1.0
+  maximum_displacement: 0.012
+  maximum_lateral: 0.002
+  maximum_joint_displacement: 0.05
+  maximum_reverse_displacement: 0.001
+  maximum_sample_gap: 0.2
+  search_timeout: 5.0
+  establish_timeout: 5.0
+  retreat_timeout: 8.0
+  retreat_distance: 0.006
+  push_distance: 0.001
+  knead_radius: 0.0005

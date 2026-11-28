@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "case": "action_lifecycle",
+  "region_contract": "a1-actual-lifecycle-decisions-rpc-routes-v2",
+  "side_contracts": "hand-authored expected legacy and typed evidence; no output-derived expectations",
+  "enum_contract": {
+    "ExecutionError": {
+      "kNone": 0,
+      "kExecutionFailed": 5,
+      "kCanceled": 6,
+      "kTimeout": 7
+    },
+    "ExecutionStatus": {
+      "kExecuting": 1,
+      "kSucceeded": 2,
+      "kCanceled": 3,
+      "kTimedOut": 4,
+      "kFailed": 5
+    },
+    "MotionSubmission": {
+      "NotSubmitted": 0,
+      "Submitted": 1,
+      "Unknown": 2
+    },
+    "StopEvidence": {
+      "Unobserved": 0,
+      "Confirmed": 1,
+      "Unconfirmed": 2
+    },
+    "CancelPropagation": {
+      "NoActiveOperation": 0,
+      "Requested": 1,
+      "PropagationFailed": 2
+    }
+  },
+  "scenarios": [
+    {
+      "name": "accepted_success",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        },
+        "typed": {
+          "local": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 2,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        }
+      },
+      "backend_route": "native_wrapper"
+    },
+    {
+      "name": "prepare_guard_only",
+      "stable_signal_names": [],
+      "expected": {
+        "legacy": {
+          "local": null,
+          "backend_at_local_return": null,
+          "backend_after_delivery": null,
+          "cancel_receipt": null,
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 0,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        },
+        "typed": {
+          "local": null,
+          "backend_at_local_return": null,
+          "backend_after_delivery": null,
+          "cancel_receipt": null,
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 0,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        }
+      },
+      "backend_route": "native_wrapper"
+    },
+    {
+      "name": "canceled_before_send",
+      "stable_signal_names": [
+        "cancel_request"
+      ],
+      "approved_delta": "legacy default stop_confirmed=true is recorded; typed NotSubmitted/Unobserved is required",
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": null,
+          "cancel_receipt": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 0,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 0,
+              "stop": 0
+            }
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": null,
+          "cancel_receipt": {
+            "propagation": 1,
+            "error": 0,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "allowed"
+          ],
+          "send_attempts": 0,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        }
+      },
+      "backend_route": "native_wrapper"
+    },
+    {
+      "name": "accepted_explicit_cancel",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "cancel_request",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 0
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": {
+            "propagation": 1,
+            "error": 0,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 0
+        }
+      },
+      "backend_route": "native_wrapper",
+      "route_contract": "real native five-argument wrapper supports targeted cancel only; no independent interrupt supplied"
+    },
+    {
+      "name": "common_explicit_cancel",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "cancel_request",
+        "interrupt",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": {
+            "propagation": 1,
+            "error": 0,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        }
+      },
+      "backend_route": "common_with_native_decoder",
+      "route_contract": "real Common eight-argument public interrupt API plus exact extracted native decoder; not native-wrapper functionality"
+    },
+    {
+      "name": "timeout_then_late_accept",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "interrupt",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 7,
+            "backend_error_code": 0,
+            "status": 4,
+            "stop_confirmed": false
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 7,
+            "backend_error_code": 0,
+            "status": 4,
+            "evidence": {
+              "submission": 1,
+              "stop": 2
+            }
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        }
+      },
+      "message_fragments": {
+        "local": [
+          "motion stop unconfirmed",
+          "further execution blocked"
+        ]
+      },
+      "backend_route": "common_with_native_decoder"
+    },
+    {
+      "name": "ambiguous_send_late_accept",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "interrupt",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "stop_confirmed": false
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "evidence": {
+              "submission": 2,
+              "stop": 2
+            }
+          },
+          "backend_at_local_return": null,
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        }
+      },
+      "message_fragments": {
+        "local": [
+          "submission outcome unknown",
+          "a1 injected ambiguous send outcome"
+        ]
+      },
+      "backend_route": "common_with_native_decoder"
+    },
+    {
+      "name": "interrupt_retry_and_cancel_reply_error",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "cancel_request",
+        "interrupt",
+        "cancel_goal",
+        "cancel_response",
+        "interrupt",
+        "interrupt",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 3
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": {
+            "propagation": 2,
+            "error": 5,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 3
+        }
+      },
+      "message_fragments": {
+        "local": [
+          "stop_interrupt",
+          "a1 injected independent interrupt failure",
+          "targeted_cancel",
+          "return_code=7"
+        ],
+        "cancel_receipt": [
+          "stop_interrupt",
+          "a1 injected independent interrupt failure"
+        ]
+      },
+      "backend_route": "common_with_native_decoder"
+    },
+    {
+      "name": "cancel_reply_missing_uuid",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "cancel_request",
+        "interrupt",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": {
+            "success": true,
+            "error": 0,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": {
+            "propagation": 1,
+            "error": 0,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 1,
+          "interrupt_attempts": 1
+        }
+      },
+      "message_fragments": {
+        "local": [
+          "targeted_cancel",
+          "does not include requested Goal uuid="
+        ]
+      },
+      "backend_route": "common_with_native_decoder"
+    },
+    {
+      "name": "targeted_cancel_send_retry",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "cancel_request",
+        "interrupt",
+        "cancel_goal",
+        "cancel_goal",
+        "cancel_goal",
+        "cancel_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "stop_confirmed": true
+          },
+          "cancel_receipt": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 1,
+            "stop_confirmed": false
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 3,
+          "interrupt_attempts": 1
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 6,
+            "backend_error_code": 0,
+            "status": 3,
+            "evidence": {
+              "submission": 1,
+              "stop": 1
+            }
+          },
+          "cancel_receipt": {
+            "propagation": 2,
+            "error": 5,
+            "backend_error_code": 0
+          },
+          "fences": [
+            "blocked",
+            "blocked",
+            "allowed"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 3,
+          "interrupt_attempts": 1
+        }
+      },
+      "message_fragments": {
+        "local": [
+          "targeted_cancel",
+          "a1 injected targeted cancel send failure"
+        ],
+        "cancel_receipt": [
+          "targeted_cancel",
+          "a1 injected targeted cancel send failure"
+        ]
+      },
+      "backend_route": "common_with_native_decoder"
+    },
+    {
+      "name": "unconfirmed_backend_result",
+      "stable_signal_names": [
+        "send_goal",
+        "goal_response",
+        "backend_result"
+      ],
+      "expected": {
+        "legacy": {
+          "local": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "stop_confirmed": false
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "stop_confirmed": false
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "stop_confirmed": false
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        },
+        "typed": {
+          "local": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "evidence": {
+              "submission": 1,
+              "stop": 2
+            }
+          },
+          "backend_at_local_return": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "evidence": {
+              "submission": 1,
+              "stop": 2
+            }
+          },
+          "backend_after_delivery": {
+            "success": false,
+            "error": 5,
+            "backend_error_code": 0,
+            "status": 5,
+            "evidence": {
+              "submission": 1,
+              "stop": 2
+            }
+          },
+          "cancel_receipt": null,
+          "fences": [
+            "blocked"
+          ],
+          "send_attempts": 1,
+          "cancel_attempts": 0,
+          "interrupt_attempts": 0
+        }
+      },
+      "backend_route": "native_wrapper"
+    }
+  ],
+  "route_contracts": {
+    "native_wrapper": "actual NativeActionLifecycle five-argument wrapper, no independent interrupt; preparation-only scenario does not call run",
+    "common_with_native_decoder": "actual ActionExecutionLifecycle eight-argument public API with independent interrupt and verbatim extracted native decoder; not a native-wrapper interrupt path"
+  }
+}

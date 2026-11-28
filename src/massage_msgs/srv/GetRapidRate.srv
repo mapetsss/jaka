@@ -1,0 +1,10 @@
+---
+bool success
+int32 error_code
+float64 rapid_rate
+string message
+# Actual read-only controller limits; older callers may ignore these fields.
+bool approach_limit_valid
+float64 approach_linear_speed_limit_mm_s
+float64 approach_angular_speed_limit_rad_s
+int32 approach_limit_error_code

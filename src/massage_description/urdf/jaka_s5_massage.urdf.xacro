@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="jaka_s5">
+  <!--
+    本体在构建时从供应商 URDF 生成，只替换已核实的六轴关节原点。
+    kinematic_model_file 可显式指定供应商原始 URDF，供应商源码保持不变。
+  -->
+  <xacro:arg
+      name="initial_positions_file"
+      default="$(find massage_description)/config/initial_positions.yaml"/>
+  <xacro:arg name="use_rviz_sim" default="false"/>
+  <xacro:arg name="use_massage_head" default="false"/>
+
+  <xacro:arg name="kinematic_model_file"
+      default="$(find massage_description)/urdf/jaka_s5_controller.urdf"/>
+  <xacro:include filename="$(arg kinematic_model_file)"/>
+  <xacro:include filename="jaka_s5_massage.ros2_control.xacro"/>
+  <xacro:include filename="massage_head.xacro"/>
+
+  <xacro:jaka_s5_massage_ros2_control
+      name="jaka_s5_hardware"
+      initial_positions_file="$(arg initial_positions_file)"
+      use_rviz_sim="$(arg use_rviz_sim)"
+      use_massage_head="$(arg use_massage_head)"/>
+
+  <xacro:if value="$(arg use_massage_head)">
+    <xacro:massage_head parent_link="Link_06"/>
+  </xacro:if>
+</robot>

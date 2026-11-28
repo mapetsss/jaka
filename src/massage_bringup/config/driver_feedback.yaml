@@ -1,0 +1,7 @@
+# JAKA get_torque_sensor_data: status=1为已启用，0为未启用。
+# 来源：https://www.jaka.com/docs/legacy172/en/guide/1.7.2/tcpip.html
+# 结合当前实机mode=1/status=1/errorCode=0；SDK读取失败或非零错误仍拒绝。
+/jaka_driver:
+  ros__parameters:
+    ft_healthy_status_codes: [1]
+    native_force_online_damping_enabled: false

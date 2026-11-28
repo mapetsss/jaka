@@ -1,0 +1,6 @@
+# 前三项为力 Fx、Fy、Fz，单位为 N；后三项为力矩 Tx、Ty、Tz，单位为 N·m。
+float64[6] limits
+---
+bool success
+int32 error_code
+string message

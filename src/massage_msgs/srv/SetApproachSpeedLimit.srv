@@ -1,0 +1,9 @@
+# 原生运动命令使用的控制器进近速度上限。
+float64 linear_speed_limit_mm_s
+float64 angular_speed_limit_rad_s
+---
+bool success
+int32 error_code
+float64 actual_linear_speed_limit_mm_s
+float64 actual_angular_speed_limit_rad_s
+string message

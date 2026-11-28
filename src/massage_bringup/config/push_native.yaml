@@ -1,0 +1,7 @@
+push:
+  length_mm: 200.0
+  rpm: 30.0
+  cycles: 3
+  acceleration_mm_s2: 500.0
+  travel_speed_mm_s: 50.0
+  travel_acceleration_scale: 0.60

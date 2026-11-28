@@ -1,0 +1,7 @@
+float64 maximum_force_n
+float64 duration_s
+float64 frequency_per_min
+---
+RealTechniqueResult result
+---
+RealTechniqueFeedback progress

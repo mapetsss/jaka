@@ -1,0 +1,8 @@
+/**:
+  ros__parameters:
+    # 工程初值：沿用原README的1N示例；用户接受可修改默认值。
+    # 不是人体耐受阈值，不改变profile的六轴保护/工具/坐标/反馈门禁。
+    # RunCurrentTechnique / ApproachUntilForce 的force=0表示使用此值，正值显式覆盖。
+    contact_defaults.target_force_n: 1.0
+    # 用户2026-10-23指定：力严格大于此值时记录按法上端点。
+    contact_defaults.press_contact_threshold_n: 0.5

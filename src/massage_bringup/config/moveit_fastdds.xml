@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <!-- Humble rmw_fastrtps 6.2.10 waits for the response reader to match
+       using this budget. The default 100 ms can drop a newly created
+       MoveGroup client's goal response. This is not a motion timeout.
+       Restrict the change to MoveGroup goal acceptance, not driver services. -->
+  <publisher profile_name="rr/move_action/_action/send_goalReply">
+    <qos>
+      <reliability>
+        <kind>RELIABLE</kind>
+        <max_blocking_time><sec>2</sec><nanosec>0</nanosec></max_blocking_time>
+      </reliability>
+    </qos>
+  </publisher>
+</profiles>

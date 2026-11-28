@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "case": "servo_cleanup",
+  "region_contract": "d1-production-decision-scopes-v1",
+  "scenarios": [
+    {"name": "normal_servo", "success": true, "sends": 1},
+    {"name": "normal_edg", "edg": true, "success": true, "sends": 1},
+    {"name": "enable_reply_failure_after_effect", "enable_error": -17, "success": false, "sends": 0},
+    {"name": "enable_reply_and_exit_failure_then_explicit_retry", "enable_error": -17, "exit_error": -23, "retry": true, "success": false, "sends": 0},
+    {"name": "edg_begin_reply_failure_after_effect", "edg": true, "begin_error": -17, "success": false, "sends": 0},
+    {"name": "edg_end_failure_then_explicit_retry", "edg": true, "begin_error": -17, "end_error": -23, "retry": true, "success": false, "sends": 0},
+    {"name": "stopped_samples_reset_on_missing_moving_stale", "success": true, "sends": 1,
+      "stop_script": ["stopped", "missing", "moving", "stale", "stopped", "stopped", "stopped"]}
+  ]
+}

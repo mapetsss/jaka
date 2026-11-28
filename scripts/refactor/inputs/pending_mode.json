@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "region_contract": "a2-actual-service-backend-and-async-workers-required-v1",
+  "native_state_response_wait_ns": 200000000,
+  "native_control_policy_ns": 200000000,
+  "native_service_timeout_s": 0.15,
+  "native_feedback_override_s": 0.1,
+  "native_state_timer_ms": 20,
+  "fake_feedback_timer_ms": 10,
+  "old_STATE_hold_limit_ms": 80,
+  "post_release_observations": 65,
+  "post_release_observation_interval_ms": 1,
+  "legacy_service_timeout_s": 0.5,
+  "legacy_feedback_override_s": 0.2,
+  "legacy_state_override_s": 0.2,
+  "legacy_monitor_period_s": 0.005,
+  "tool_unknown_service_timeout_s": 0.05,
+  "case": "pending_mode",
+  "scenarios": [
+    "same_session_old_STATE_across_begin_release"
+  ]
+}

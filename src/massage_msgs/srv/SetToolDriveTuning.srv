@@ -1,0 +1,8 @@
+# 融合拖动灵敏度：0 表示关闭，1～5 表示依次提高的等级。
+int32 sensitivity_level
+# SDK 接受的运动限位告警范围为 1～5。
+int32 warning_range
+---
+bool success
+int32 error_code
+string message

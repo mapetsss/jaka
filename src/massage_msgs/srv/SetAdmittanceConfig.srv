@@ -1,0 +1,14 @@
+# 轴编号 0～5 分别对应 X、Y、Z、RX、RY、RZ。
+int32 axis
+int32 option
+# 使导纳速度达到最大值的外部力或力矩（SDK ftUser）。
+float64 maximum_speed_wrench
+# 控制器施加的恒力目标值（SDK ftConstant）。
+float64 constant_wrench
+int32 normal_track
+# 用于向初始位姿回弹的力或力矩尺度（SDK ftReboundFK）。
+float64 rebound_wrench
+---
+bool success
+int32 error_code
+string message

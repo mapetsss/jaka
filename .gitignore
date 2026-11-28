@@ -1,0 +1,111 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# CMake
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+.cache/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Codex/local metadata
+.agents/
+.codex/
+.native/
+.venv/
+
+# Local engineering notes and test evidence
+docs/*
+!docs/README.md
+!docs/planning/
+!docs/planning/**
+!docs/operation/
+!docs/operation/**
+!docs/control/
+!docs/control/**
+!docs/simulation/
+!docs/simulation/**
+!docs/diagnostics/
+docs/diagnostics/*
+!docs/diagnostics/DDS_GOAL_RESPONSE_TIMEOUT.md
+!docs/diagnostics/DDS_CANCEL_RECOVERY_BLOCKING.md
+!docs/diagnostics/FT_FEEDBACK_FRAME_CONFIRMATION.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local dependencies, secrets and disposable output
+.local/
+.env
+.env.*
+!.env.example
+/tmp/
+MUJOCO_LOG.TXT
+
+# Docker/container tooling and local container definitions
+docker/
+.dockerignore
+compose.yaml
+scripts/docker-*.sh
+scripts/cobopi-web-*.sh
+
+# Additional caches and runtime files retained from project/main
+.mypy_cache/
+.ruff_cache/
+*.log
+*.tmp
+*~
+
+# Code-only publication: research, project notes and evidence remain local
+[Rr][Ee][Ss][Ee][Aa][Rr][Cc][Hh]*
+/docs/
+/.superpowers/
+/AGENTS.md
+/PROJECT_MEMORY.md
+/FORCE_CONTROL_HANDOVER.md
+/MUJOCO_USAGE.md
+
+# Colcon custom build/install/log bases (real-hardware builds)
+/build-*/
+/install-*/
+/log-*/
+/logs/
+/symlink_install_manifest.txt
+
+# Local ROS recordings and runtime state
+.ros/
+*.bag
+*.db3
+*.db3-shm
+*.db3-wal
+*.mcap
+*.log.*
+
+# Python environments, test and coverage output
+venv/
+env/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local editor and operating-system artifacts
+*.swo
+*.bak
+.directory
+.Trash-*/

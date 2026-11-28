@@ -1,0 +1,17 @@
+string task_id
+---
+bool active
+uint8 phase
+string task_id
+uint64 task_revision
+uint32 current_segment_index
+string current_segment_id
+uint32 current_repetition
+uint32 completed_cycles
+uint32 total_cycles
+bool cycle_progress_known
+uint32 completed_segments
+bool stop_confirmed
+bool recovery_confirmed
+massage_msgs/PressContactState contact
+string message

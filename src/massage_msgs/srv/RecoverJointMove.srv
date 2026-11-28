@@ -1,0 +1,16 @@
+# Explicit reconciliation of one terminal native PTP Goal; never submits motion.
+# Query is read-only and returns this server epoch for the requested Goal UUID.
+bool query_only
+string server_epoch
+string goal_uuid
+---
+# These fields describe the requested original Goal, including cached receipts;
+# owner_released does not assert that the current global owner is Idle.
+bool success
+bool stop_confirmed
+bool owner_released
+bool worker_active
+string server_epoch
+string goal_uuid
+int32 error_code
+string message

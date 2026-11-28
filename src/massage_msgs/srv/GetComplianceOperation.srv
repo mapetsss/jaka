@@ -1,0 +1,6 @@
+string operation_id
+---
+# This success is finite observation, never physical calibration.
+bool success
+string result
+string operation_json

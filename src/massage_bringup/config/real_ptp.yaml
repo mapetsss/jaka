@@ -1,0 +1,21 @@
+# JAKA S5 实机点到点运动配置。
+# 修改后重新启动对应的 launch 即可，无需重新构建工作区。
+# 控制器停止时间安全限制独立于本文件，普通 launch 不自动修改。
+# 约 1.8°/s 限速的实机修复和证据：docs/JAKA_S5_PTP_SPEED_DIAGNOSIS.md。
+
+robot_ip: 192.0.2.10
+
+bringup:
+  connect: true
+  auto_login: true
+  start_move_group: true
+  use_rviz: false
+  auto_home: false
+
+move_to_start:
+  # JAKA SDK 全局速度倍率，范围 (0, 1]。
+  rapid_rate: 0.5
+  # 最大关节速度，单位 rad/s。
+  speed: 0.05
+  # 最大关节加速度，单位 rad/s^2。
+  acceleration: 0.15

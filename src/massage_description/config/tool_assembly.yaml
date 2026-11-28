@@ -1,0 +1,103 @@
+# Current nominal undeformed tool. Inertias are estimates, not calibration.
+assembly_id: old-base_petg-spacer_silicone-d20_20261016
+flange_frame: Link_06
+tcp_frame: massage_tool_tip
+geometry:
+  spacer_thickness_m: 0.01
+  legacy_base_height_m: 0.01
+  legacy_tip_xyz_m:
+  - 0
+  - 0
+  - 0.05
+  tcp_rpy_rad:
+  - 0
+  - 0
+  - 0
+  legacy_mesh_xyz_m:
+  - -0.0315
+  - 0.0315
+  - 0
+  legacy_mesh_rpy_rad:
+  - 1.5707963267948966
+  - 0
+  - 0
+  legacy_mesh_scale:
+  - 0.001
+  - 0.001
+  - 0.001
+inertia_basis: uniform_density_geometric_estimate_not_calibrated
+assumptions:
+- old base unchanged; head nominal geometry unchanged
+- full 10 mm coaxial spacer with orientation shown in prior plan
+- each part mass homogenized over its modeled volume; no independent infill/void/fastener
+  mass distribution
+- silicone treated as undeformed rigid equivalent for inertia only; hardness not used
+  in inertia calculation
+head_material_report:
+  head_hardness_raw: 皓氏硬度20d
+  head_hardness_scale: Shore D
+  head_hardness_value: 20
+inertia_source:
+  file: config/tool_mass_properties_20261016.json
+  sha256: 5bd2bf3c74a4e9e5bafbff0e11ba1a51263e047300ad7d26db316d70fda93cbe
+parts:
+  old_base:
+    link: massage_base_link
+    mass_kg: 0.02
+    material: unchanged
+    center_local_m:
+    - 0.0
+    - 0.0
+    - 0.00493318005
+    inertia_center_kg_m2:
+    - - 5.06281538768e-06
+      - 8.84190665808e-18
+      - 6.01674621521e-16
+    - - 8.84190665808e-18
+      - 5.06281543293e-06
+      - -5.57544330528e-16
+    - - 6.01674621521e-16
+      - -5.57544330528e-16
+      - 9.79617484363e-06
+    mesh: meshes/massage_tool/massage_base.stl
+    mesh_sha256: 3502b0d51f1a233fb993e305621cb1801be33a505abb9b44bce709b979306258
+  new_spacer:
+    link: massage_spacer_link
+    mass_kg: 0.02
+    material: PETG
+    center_local_m:
+    - -2.064103642829641e-19
+    - -1.6169876951204355e-18
+    - 0.014932976505351792
+    inertia_center_kg_m2:
+    - - 5.071677977013358e-06
+      - 1.4792193793183807e-22
+      - 4.493555379254942e-22
+    - - 1.4792193793183807e-22
+      - 5.071677977013356e-06
+      - 4.43801925437464e-24
+    - - 4.493555379254942e-22
+      - 4.43801925437464e-24
+      - 9.81391233352442e-06
+    mesh: meshes/massage_tool/massage_spacer.stl
+    mesh_sha256: 28b9c70fe2d44839c7953fbbd67ecc9ec722d30b40a10625569cac5e03858109
+  current_head:
+    link: massage_head_link
+    mass_kg: 0.037
+    material: A/B cured silicone, user-reported Shore D 20
+    center_local_m:
+    - -7.3760079e-09
+    - -6.52252078e-09
+    - 0.0255953313
+    inertia_center_kg_m2:
+    - - 1.0960621588275333e-05
+      - 1.0413127310916e-11
+      - 3.8501394074263335e-12
+    - - 1.0413127310916e-11
+      - 1.0960826677709e-05
+      - -3.495020578051e-12
+    - - 3.8501394074263335e-12
+      - -3.495020578051e-12
+      - 1.421055150631e-05
+    mesh: meshes/massage_tool/massage_head.stl
+    mesh_sha256: e12541b917b7c5fa92919d709b766f9b9b912911973cfb3d7a3f52425bd6c9b1

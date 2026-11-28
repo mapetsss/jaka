@@ -1,0 +1,31 @@
+# 显式开启且受限的非零目标力阻尼更新窗口，需要驱动显式启用。
+# 复用现有力控租约，不启动力控，也不改变目标力或力矩。
+uint8 ARM=1
+uint8 UPDATE=2
+uint8 DISARM=3
+uint8 command
+string session_id
+# ARM 返回新的 window_id，版本号为 0；UPDATE 使用 expected_revision 校验预期版本。
+string window_id
+uint64 expected_revision
+# 使用系统 Unix 时间，不使用 ROS 仿真时间；要求同一主机上的时钟同步。
+int64 issued_at_unix_ns
+# 以下限值仅用于 ARM，均须显式提供，没有宽松默认值。
+int32 axis
+float64 minimum_damping
+float64 maximum_damping
+float64 maximum_step
+float64 maximum_rate
+float64 minimum_interval_s
+float64 window_duration_s
+# 此值仅用于 UPDATE；窗口启用期间不能更改轴编号或限值。
+float64 damping
+---
+bool success
+int32 error_code
+string message
+string window_id
+uint64 revision
+float64 damping_readback
+bool cleanup_required
+float64 operation_ms

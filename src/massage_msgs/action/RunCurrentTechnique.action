@@ -1,0 +1,48 @@
+# Acquires the same MotionFlow owner as composite tasks and manual flow services.
+string task_id
+uint64 revision
+uint8 PUSH=0
+uint8 PRESS=1
+uint8 KNEAD=2
+uint8 technique
+massage_msgs/CurrentTechniqueParameters parameters
+---
+bool success
+uint8 error
+string message
+# Frozen native force identity for explicit recovery; empty before START.
+string force_session_id
+uint8 CONTROL_NATIVE_FORCE=0
+uint8 CONTROL_GUARDED_POSITION=1
+uint8 control_kind
+string position_guard_id
+bool trigger_valid
+float64 trigger_force_n
+massage_msgs/FeedbackReadBatch force_trigger_batch
+float64 maximum_force_n
+float64 maximum_travel_mm
+bool press_positions_learned
+geometry_msgs/PoseStamped press_upper_pose
+geometry_msgs/PoseStamped press_lower_pose
+string task_id
+uint64 revision
+uint32 completed_cycles
+float64 requested_duration_s
+float64 actual_duration_s
+float64 effective_duration_s
+# Actual cadence window; excludes initial knead load and final exit/release.
+float64 actual_run_duration_s
+bool feedback_valid
+bool motion_ended
+bool stop_confirmed
+bool control_released
+bool mode_exited
+bool configuration_restored
+bool unloaded
+bool separated
+bool recovery_required
+bool actual_exit_valid
+geometry_msgs/PoseStamped actual_exit
+---
+uint32 completed_cycles
+string stage
