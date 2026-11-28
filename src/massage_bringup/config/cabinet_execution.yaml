@@ -1,0 +1,24 @@
+# Cabinet executor profiles, compiled into JSON by package_cabinet_executor.py.
+# Null values MUST be explicitly set for the installed tool/workpiece before use.
+# maximum_wrench: world [Fx,Fy,Fz,Tx,Ty,Tz], N/Nm. Target is NOT maximum_force_n.
+profiles:
+  preparation: &position
+    maximum_wrench: [25.0, 25.0, 25.0, 10.0, 10.0, 10.0]
+    maximum_sensor_wrench: [25.0, 25.0, 25.0, 10.0, 10.0, 10.0]
+    maximum_displacement_mm: 30.0
+    maximum_reference_lead_mm: 5.0
+    acceleration_mm_s2: 50.0
+    endpoint_timeout_s: 2.0
+    feedback_timeout_s: 0.15
+    fixed_delay_s: 0.0
+  press:
+    <<: *position
+  push: &constant
+    <<: *position
+    target_force_n: 10.0
+    native_force_sign: -1
+    damping: 50.0
+    compliance_speed_mm_s: 8.0
+    approach_speed_mm_s: 8.0
+  knead:
+    <<: *constant

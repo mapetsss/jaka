@@ -1,4 +1,6 @@
-# Host SDK read evidence, never a sensor acquisition timestamp.
+# SDK read evidence, never a sensor acquisition timestamp.
+# cabinet_sdk_proxy uses a conservative host observation window; original
+# cabinet clock values remain in its trace and are not compared across hosts.
 string host_id
 string boot_id
 string reader_instance_id

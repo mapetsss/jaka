@@ -15,9 +15,9 @@ namespace massage_task::real
 class RealFlowFeedback
 {
 public:
-  RealFlowFeedback(rclcpp::Node::SharedPtr node, double maximum_age_s, bool free_space_confirmed)
+  RealFlowFeedback(rclcpp::Node::SharedPtr node, double maximum_age_s, bool free_space_confirmed, bool cabinet_proxy = false)
   : node_(std::move(node)), maximum_age_s_(maximum_age_s),
-    free_space_confirmed_(free_space_confirmed)
+    free_space_confirmed_(free_space_confirmed), cabinet_proxy_(cabinet_proxy)
   {
     callbacks_ = std::make_unique<massage_motion::ExecutionCallbackExecutor>(node_);
     rclcpp::SubscriptionOptions options;
@@ -128,14 +128,18 @@ private:
     const auto now_ns = massage_msgs::host_clock::monotonic_ns();
     const auto limit_ns = massage_msgs::FeedbackTimingPolicy::nanoseconds(maximum_age_s_);
     massage_msgs::msg::RobotMsg safety;
+    massage_msgs::RobotSourceCheck safety_check;
+    std::string safety_identity;
     bool faulted = false;
     bool identity_faulted = false;
     {
       std::lock_guard<std::mutex> lock(mutex_);
       safety = latest_;
-      if (!observing_ && massage_msgs::robot_source_fresh(safety, now_ns, limit_ns))
+      safety_check = massage_msgs::check_robot_source(safety, now_ns, limit_ns);
+      safety_identity = massage_msgs::robot_identity(safety);
+      if (!observing_ && safety_check)
       {
-        safety_identity_ = massage_msgs::robot_identity(safety);
+        safety_identity_ = safety_identity;
         observing_ = true;
       }
       faulted = faulted_;
@@ -163,16 +167,15 @@ private:
     if (source_changed || identity_faulted ||
         batch.host_id != massage_msgs::host_clock::host_id() ||
         batch.boot_id != massage_msgs::host_clock::boot_id() ||
-        batch.reader_instance_id.empty() || batch.feedback_source != "state_sdk")
+        batch.reader_instance_id.empty() || batch.feedback_source != (cabinet_proxy_ ? "cabinet_sdk_proxy" : "state_sdk"))
       detail << "; FEEDBACK_IDENTITY_INVALID_OR_CHANGED batch_source=" << batch_source
              << " expected_batch_source=" << batch_source_
              << " feedback_source=" << batch.feedback_source
              << " identity_faulted=" << identity_faulted;
-    const auto safety_check = massage_msgs::check_robot_source(safety, now_ns, limit_ns);
     if (!safety_check)
       detail << "; ROBOT_FEEDBACK_"
              << (safety.feedback_sequence == 0 ? "MISSING" : safety_check.reason);
-    detail << "; safety_source=" << massage_msgs::robot_identity(safety)
+    detail << "; safety_source=" << safety_identity
            << " expected_safety_source=" << safety_identity_
            << " safety_sequence=" << safety.feedback_sequence
            << " execution_fault_latched=" << faulted
@@ -196,15 +199,14 @@ private:
     result.diagnostic = detail.str();
     result.valid = response->success && batch.valid && batch.joints_valid && !identity_faulted &&
         (stopping || !faulted) &&
-        !source_changed && batch.feedback_source == "state_sdk" &&
+        !source_changed && batch.feedback_source == (cabinet_proxy_ ? "cabinet_sdk_proxy" : "state_sdk") &&
         batch.host_id == massage_msgs::host_clock::host_id() &&
         batch.boot_id == massage_msgs::host_clock::boot_id() && !batch.reader_instance_id.empty() &&
         batch.batch_id > last_batch_ && batch.start_monotonic_ns > last_read_ns_ &&
         batch.start_monotonic_ns > read_after_ns &&
         batch.end_monotonic_ns >= batch.start_monotonic_ns && batch.end_monotonic_ns <= now_ns &&
         massage_msgs::FeedbackTimingPolicy::accepts(now_ns - batch.start_monotonic_ns, limit_ns) &&
-        massage_msgs::robot_source_fresh(safety, now_ns, limit_ns) &&
-        massage_msgs::robot_identity(safety) == safety_identity_;
+        safety_check && safety_identity == safety_identity_;
     if (stopping)
     {
       const auto boundary_ns = require_stop_receipt ? response->stop_move_response_monotonic_ns :
@@ -223,14 +225,15 @@ private:
       last_read_ns_ = batch.start_monotonic_ns;
     result.powered = safety.power_state == 1;
     result.enabled = safety.servo_state == 1;
-    result.motion_allowed = !massage_msgs::robot_safety_fault(safety);
+    result.motion_allowed = !massage_msgs::robot_safety_fault(safety) &&
+        (!cabinet_proxy_ || (batch.robot_state_valid && batch.robot_motion_allowed));
     result.idle = safety.motion_state == 0 && !response->motion_active && !response->stopping;
     result.mode_valid = batch.mode_valid && response->mode_valid;
     result.force_disabled = !batch.force_enabled && !response->force_control_enabled;
     result.recovery_required = response->recovery_required || response->faulted ||
                                response->release_active || !response->session_id.empty() ||
                                !batch.session_id.empty();
-    result.source = batch_source + "/" + massage_msgs::robot_identity(safety);
+    result.source = batch_source + "/" + safety_identity;
     result.sequence = batch.batch_id;
     result.sampled_at = std::chrono::steady_clock::time_point(
         std::chrono::nanoseconds(batch.start_monotonic_ns));
@@ -264,6 +267,7 @@ private:
   rclcpp::Node::SharedPtr node_;
   double maximum_age_s_;
   bool free_space_confirmed_;
+  bool cabinet_proxy_{false};
   std::mutex mutex_;
   std::mutex read_mutex_;
   massage_msgs::msg::RobotMsg latest_;

@@ -7,7 +7,6 @@ import math
 import os
 from pathlib import Path
 import socket
-import threading
 import time
 
 from demo_run_record import RunRecord, process_identity, process_inventory

@@ -174,6 +174,7 @@ Context PositionBackend::context()
 }
 std::string PositionBackend::preflight(Plan &plan,const Context &c,Cancel canceled)
 {
+  const auto effective_limits = limits();
   press_return_overhead_s_ = 0.0;
   depth_active_=plan.technique!=Technique::Push;
   if(depth_active_)validate_binding(origin_);
@@ -229,6 +230,7 @@ std::string PositionBackend::preflight(Plan &plan,const Context &c,Cancel cancel
       // chaining their actual planned joint endpoints, before any submission.
       PlanResult full;
       std::int64_t offset_ns=0;
+      std::vector<double> raw_checkpoints_s;
       for(int arc=0;arc<3;++arc)
       {
         auto middle=plan.origin_m,end=plan.origin_m;
@@ -260,8 +262,10 @@ std::string PositionBackend::preflight(Plan &plan,const Context &c,Cancel cancel
         }
         const auto &last=full.trajectory.joint_trajectory.points.back().time_from_start;
         offset_ns=std::int64_t(last.sec)*1000000000LL+last.nanosec;
+        raw_checkpoints_s.push_back(double(offset_ns) * 1e-9);
       }
       append(stage.kind,std::move(full),circle,MotionType::kCirc,position_at_progress(plan,stage.end_progress));
+      compiled_.back().raw_checkpoints_s = std::move(raw_checkpoints_s);
       continue;
     }
     for(const auto &ref:refs)
@@ -295,8 +299,8 @@ std::string PositionBackend::preflight(Plan &plan,const Context &c,Cancel cancel
       const auto &last = s.trajectory.joint_trajectory.points.back().time_from_start;
       const double planned_time = last.sec + last.nanosec * 1e-9;
       const double minimum_profile_time =
-          std::max({h1 * length / config_.device_limits.velocity_m_s,
-                    std::sqrt(h2 * length / config_.device_limits.acceleration_m_s2),
+          std::max({h1 * length / effective_limits.velocity_m_s,
+                    std::sqrt(h2 * length / effective_limits.acceleration_m_s2),
                     planned_time / native_factor});
       const double profile_time = std::max(plan.duration_s / 2.0, minimum_profile_time);
       item.minimum_duration_s = native_factor * minimum_profile_time;
@@ -348,7 +352,7 @@ Receipt PositionBackend::move_outer(const Vec3 &target_m,double nominal_period_s
     if(!positive(nominal_period_s) ||
       !std::all_of(target_m.begin(),target_m.end(),[](double x){return std::isfinite(x);}))
       throw ContractError("OUTER_INPUT_INVALID","finite target and positive cadence-derived nominal period required");
-    const auto &limits=config_.device_limits;
+    const auto limits=this->limits();
     if(!positive(limits.velocity_m_s) || limits.velocity_source.empty())
       throw ContractError("DEVICE_VELOCITY_UNCONFIRMED","effective velocity and source required");
     if(!positive(limits.acceleration_m_s2) || limits.acceleration_source.empty())

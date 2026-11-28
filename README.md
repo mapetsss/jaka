@@ -2,6 +2,15 @@
 
 以下命令均在项目根目录 `Zomassage_jaka/` 执行。
 
+## 柜内整表执行改造
+
+本工程已增加“接触准备→上位机整次预计算→完整上传→柜内定周期执行”的链路。
+按法保持位置往返并监测力；推、揉使用独立 YAML 恒力目标。正式执行不再逐次规划。
+构建、配置、AddOn 包和上位机入口见 [柜内执行说明](src/jaka_driver/cabinet/README.md)。
+首次部署按 [S5 柜内执行器部署操作指南](/home/robot/jaka_zomassage/CABINET_DEPLOYMENT_GUIDE.md) 逐步执行，先完成无运动安装检查，再做工装验证。
+`real_techniques.launch.py` 默认选择柜内模式；原生产驱动入口保留，不能与柜内控制会话并行。
+本轮仅做离线构建与 mock/仿真验证，未部署或进行真机运动。
+
 ## 1. 环境与构建
 
 配置文件位于 `src/massage_bringup/config/`：
@@ -443,7 +452,7 @@ scripts/                Dependency, build and test scripts
 
 ## 源码快照与外部依赖
 
-本分支的本机来源版本为 `f89baa8efe21b23bf62ad7a54d0af540fdfe0720`。
+本分支的本机来源版本为 `db53667f9723c7e89640e311002b367f0029afda plus working-tree changes`。
 仓库保存工程源码与测试。JAKA 厂商 SDK、真机日志、部署归档、本机工具链和构建产物单独保存。
 
 真机构建需从授权渠道准备匹配的 JAKA SDK，并通过 CMake 的 JAKA_SDK_ROOT 指向对应输入。请参考 src/jaka_driver/cmake/JakaSdk.cmake 的版本、文件布局和哈希校验。配置中的现场地址已换成文档示例地址，连接前请自行配置。

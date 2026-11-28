@@ -76,6 +76,27 @@ Result run(const Input &input,IModuleBackend &backend,Cancel canceled,Progress p
     const double clock_room=std::chrono::duration<double>(std::chrono::steady_clock::time_point::max()-std::chrono::steady_clock::now()).count();
     if(!std::isfinite(result.planned_duration_s) || result.planned_duration_s>clock_room)
       throw ContractError("TIMING_OVERFLOW","complete series exceeds monotonic-clock representation");
+    if (auto complete = backend.execute_precomputed(plan, count, remainder, canceled,
+          [&](const Result &current, StageKind stage) {
+            result.completed_cycles = current.completed_cycles;
+            if (progress) progress(result, stage);
+          }))
+    {
+      result.completed_cycles = complete->completed_cycles;
+      result.evidence = complete->evidence;
+      result.planned_duration_s = complete->planned_duration_s;
+      result.planned_period_s = complete->planned_period_s;
+      result.error_code = complete->error_code;
+      result.message = complete->message;
+      result.success = complete->success && result.evidence.stop_confirmed &&
+          !result.evidence.recovery_required && result.completed_cycles == count;
+      result.actual_duration_s = std::max(0.0, backend.now_s() - started);
+      for (const auto &text : complete->reasons)
+        reason(result, text);
+      if (result.success)
+        result.message = result.extended ? "COMPLETED_WITH_EXTENSION" : "COMPLETED";
+      return result;
+    }
     if (compensate_press)
       loop_started = backend.now_s();
     for(std::uint64_t i=0;i<count;++i)

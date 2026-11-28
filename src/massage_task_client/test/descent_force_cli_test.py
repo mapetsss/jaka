@@ -77,6 +77,7 @@ class DescentForceCliTest(unittest.TestCase):
         middleware = Mock()
         middleware.create_node.return_value = node
         modules = {
+            'real_technique_client': self.shared_client(),
             'real_task_session': SimpleNamespace(RealTaskSession=Mock(return_value=Mock())),
             'rclpy': middleware,
             'rclpy.action': SimpleNamespace(ActionClient=Mock(return_value=action)),
@@ -100,6 +101,14 @@ class DescentForceCliTest(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue().splitlines()[-1]), vars(result))
         middleware.spin_once.assert_called_once()
         middleware.shutdown.assert_called_once_with()
+
+    @staticmethod
+    def shared_client():
+        spec = importlib.util.spec_from_file_location(
+            'shared_real_client', ROOT / 'scripts/real_technique_client.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
 
     def test_help_and_invalid_input_work_in_isolated_python(self):
         for args, code in ((['--help'], 0), ([], 2), (['--target-force-n', '13'], 2)):

@@ -1,0 +1,27 @@
+string task_id
+string technique
+massage_msgs/CartesianTablePoint[] points
+int32 tool_id
+float64[6] tool_tcp_mm_rad
+float64 translation_tolerance_mm
+float64 rotation_tolerance_rad
+---
+bool success
+string error_code
+string message
+uint64 submitted_points
+uint64 completed_cycles
+bool stop_confirmed
+bool force_disabled
+bool configuration_restored
+bool control_released
+bool recovery_required
+bool actual_pose_valid
+float64[6] actual_pose_mm_rad
+float64 peak_force_n
+---
+uint64 submitted_points
+uint64 completed_cycles
+string stage
+# This is a measured boundary, never inferred from SDK command acceptance.
+bool endpoint_confirmed

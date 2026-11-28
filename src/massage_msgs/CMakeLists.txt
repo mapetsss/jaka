@@ -19,6 +19,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/DirectionConfig.msg"
   "msg/TechniqueSegment.msg"
   "msg/CurrentTechniqueParameters.msg"
+  "msg/CartesianTablePoint.msg"
   "msg/RealTechniqueFeedback.msg"
   "msg/RealTechniqueResult.msg"
   "msg/PressForceConfig.msg"
@@ -27,6 +28,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   # 原生运动与组合任务
   "action/ExecuteJointMove.action"
   "action/ExecuteCartesianMove.action"
+  "action/ExecutePointTable.action"
   "action/ExecuteTechniqueTask.action"
   "action/RunCurrentTechnique.action"
   "action/DescendToForce.action"

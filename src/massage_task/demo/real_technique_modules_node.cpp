@@ -11,9 +11,11 @@
 #include "massage_task/real_task_process_lock.hpp"
 #include "massage_task/native_contact_motion_executor.hpp"
 #include "massage_jaka/jaka_native_cartesian_executor.hpp"
+#include "massage_jaka/cabinet_table_client.hpp"
 #include "massage_motion/motion_planning_sdk.hpp"
 #include "std_srvs/srv/trigger.hpp"
 #include <atomic>
+#include "tf2/LinearMath/Matrix3x3.h"
 #include <cmath>
 #include <exception>
 #include <sstream>
@@ -111,7 +113,9 @@ int main(int argc,char **argv)
     auto executor=std::make_shared<massage_jaka::JakaNativeCartesianExecutor>(node,native);
     // Enable canonical read-only observation; motion admission is in PositionBackend.
     // Reading STATE is not a claim that contact or a free-space path was prepared.
-    auto feedback=std::make_shared<massage_task::real::RealFlowFeedback>(node,config.maximum_feedback_age_s,true);
+    const auto execution_location = parameter("execution_location", std::string{"host"});
+    auto feedback=std::make_shared<massage_task::real::RealFlowFeedback>(
+        node,config.maximum_feedback_age_s,true,execution_location == "cabinet");
     massage_task::MotionFlowConfig flow_config;
     flow_config.joint_names={"joint_1","joint_2","joint_3","joint_4","joint_5","joint_6"};
     flow_config.maximum_feedback_age_s=config.maximum_feedback_age_s;
@@ -120,6 +124,60 @@ int main(int argc,char **argv)
     auto monitored=std::make_shared<massage_task::NativeContactMotionExecutor>(executor,planner,nullptr);
     auto backend=std::make_shared<massage_task::realtech::PositionBackend>(planner,monitored,
       [feedback]{return feedback->observe();},config);
+    if (execution_location != "host" && execution_location != "cabinet")
+      throw std::invalid_argument("execution_location must be host or cabinet");
+    if (execution_location == "cabinet")
+    {
+      auto tables = std::make_shared<massage_jaka::CabinetTableClient>(node);
+      backend->set_table_executor(
+        [tables](const massage_msgs::action::ExecutePointTable::Goal &goal,
+                 massage_task::realtech::Cancel canceled, massage_task::realtech::Progress progress)
+        {
+          const auto wire = tables->run(goal, canceled, [progress, technique = goal.technique](const auto &feedback) {
+            if (!progress || feedback.stage.empty()) return;
+            using Stage = massage_task::realtech::StageKind;
+            const auto &stage = feedback.stage;
+            massage_task::realtech::Result current;
+            current.completed_cycles = feedback.completed_cycles;
+            progress(current, stage == "PRESS_DOWN" ? Stage::PressDown : stage == "PRESS_RETURN" ? Stage::PressReturn :
+                     stage == "KNEAD_EXPAND" ? Stage::Expand : stage == "KNEAD_OUTER" ? Stage::Outer :
+                     stage == "KNEAD_CONTRACT" ? Stage::Contract :
+                     technique == "knead" ? Stage::Contract :
+                     technique == "press" ? Stage::PressReturn : Stage::Push);
+          });
+          massage_task::realtech::Result result;
+          result.success = wire.success; result.error_code = wire.error_code; result.message = wire.message;
+          result.completed_cycles = wire.completed_cycles;
+          result.evidence.success = wire.success;
+          result.evidence.stop_confirmed = wire.stop_confirmed;
+          result.evidence.recovery_required = wire.recovery_required || !wire.force_disabled ||
+              !wire.configuration_restored || !wire.control_released;
+          result.evidence.actual_position_valid = wire.actual_pose_valid;
+          result.evidence.observed_peak_force_n = wire.peak_force_n;
+          result.evidence.control_identity = goal.task_id;
+          return result;
+        },
+        [robot_model, model](const std::vector<std::string> &names, const std::vector<double> &joints)
+        {
+          moveit::core::RobotState state(robot_model); state.setToDefaultValues();
+          for (std::size_t i = 0; i < names.size(); ++i)
+            state.setVariablePosition(names[i], joints.at(i));
+          state.update();
+          const auto &tcp = state.getGlobalLinkTransform(model.end_effector_link);
+          const Eigen::Quaterniond q(tcp.rotation());
+          tf2::Quaternion orientation(q.x(), q.y(), q.z(), q.w());
+          double roll, pitch, yaw;
+          tf2::Matrix3x3(orientation).getRPY(roll, pitch, yaw);
+          return std::array<double, 6>{tcp.translation().x() * 1000, tcp.translation().y() * 1000,
+                                      tcp.translation().z() * 1000, roll, pitch, yaw};
+        },
+        [tables, base = config.device_limits]() mutable {
+          auto effective = base;
+          effective.velocity_m_s = std::min(effective.velocity_m_s, tables->linear_limit_mm_s() * .001);
+          effective.velocity_source = "cabinet approach limit, configured force approach ceiling and read rapid rate";
+          return effective;
+        });
+    }
     auto driver=std::make_shared<massage_task::DescentDriverClient>(node);
     auto preparation=std::make_shared<massage_task::realtech::TechniquePreparation>(backend,
       [driver](double force,std::shared_ptr<massage_motion::ExecutionCancellation> token) {

@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from demo_run_record import ManagedProcess, RunRecord, process_identity, process_inventory
+from demo_run_record import ManagedProcess, RunRecord, process_inventory
 from demo_robot_observation import IdleNotReady, RobotObservation
 from demo_runtime_manifest import verify
 from tool_assembly import load_tool_assembly, validate_tcp_configuration

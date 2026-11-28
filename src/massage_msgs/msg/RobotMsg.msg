@@ -2,7 +2,8 @@ int16 motion_state
 int16 power_state
 int16 servo_state
 int16 collision_state
-# These fields describe this message's serialized host SDK safety read.
+# These fields describe this message's serialized SDK safety read.
+# A cabinet proxy reports a conservative host observation window.
 # No hardware sample clock/counter is available. Rebuild publishers/consumers together.
 string host_id
 string boot_id

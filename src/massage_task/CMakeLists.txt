@@ -25,6 +25,17 @@ find_package(yaml_cpp_vendor REQUIRED)
 find_package(OpenSSL REQUIRED)
 
 option(MASSAGE_REAL_ONLY "Build only the reviewed real technique modules" OFF)
+set(massage_task_common_sources
+  src/descent_to_force_ros.cpp src/descent_driver_client.cpp src/real_technique_preparation.cpp
+  src/real_technique_point_table.cpp
+  src/real_technique_core.cpp
+  src/real_technique_coordinator.cpp
+  src/real_technique_position_backend.cpp
+  src/real_technique_ros.cpp
+  src/native_contact_motion_executor.cpp
+  src/minimal_task_state_machine.cpp
+  src/flow/motion_flow.cpp
+)
 if(MASSAGE_REAL_ONLY)
   include(cmake/RealOnly.cmake)
   ament_package()
@@ -32,12 +43,7 @@ if(MASSAGE_REAL_ONLY)
 endif()
 
 add_library(${PROJECT_NAME}
-  src/real_technique_core.cpp
-  src/real_technique_coordinator.cpp
-  src/real_technique_position_backend.cpp
-  src/real_technique_ros.cpp
-  src/native_contact_motion_executor.cpp
-  src/minimal_task_state_machine.cpp
+  ${massage_task_common_sources}
   src/planning/live_plan_reuse_validator.cpp
   src/planning/plan_reuse.cpp
   src/massage_task_state_machine.cpp
@@ -49,7 +55,6 @@ add_library(${PROJECT_NAME}
   src/press/press_force_recovery.cpp
   src/recording/press_trial_recorder.cpp
   src/technique_task_validator.cpp
-  src/flow/motion_flow.cpp
   src/current/guarded_press_cycle.cpp
   src/current/current_technique.cpp
   src/current/current_native_backend.cpp
@@ -133,6 +138,8 @@ target_link_libraries(technique_task_sim_node technique_sim_runtime)
 endif()
 if(MASSAGE_TASK_BUILD_REAL_DEMOS)
 find_package(massage_jaka REQUIRED)
+add_massage_task_demo(real_technique_modules_node massage_jaka moveit_ros_planning_interface
+  rclcpp sensor_msgs std_srvs tf2 tf2_ros)
 find_package(std_srvs REQUIRED)
 add_massage_task_demo(
   massage_task_real_demo

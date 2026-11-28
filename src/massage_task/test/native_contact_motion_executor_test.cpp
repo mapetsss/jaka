@@ -130,6 +130,24 @@ TEST(NativeContactExecutor, StopsAtContactAndReplansBoundedLinFromFreshJoints)
   EXPECT_DOUBLE_EQ(backend->requests.back().robot_trajectory.joint_trajectory.points[0].positions[0], .2);
 }
 
+TEST(NativeContactExecutor, RejectsAnotherExecutorsContinuationBeforeSubmission)
+{
+  auto backend = std::make_shared<Backend>();
+  auto planner = std::make_shared<Planner>();
+  NativeContactMotionExecutor owner(backend, planner, nullptr);
+  const auto plan = make_plan();
+  const auto stopped = owner.execute(plan, [] {return ContactMotionDecision::kStop;});
+  ASSERT_TRUE(stopped.success);
+  ASSERT_TRUE(stopped.continuation);
+
+  NativeContactMotionExecutor other(backend, planner, nullptr);
+  const auto result = other.execute(
+    plan, [] {return ContactMotionDecision::kContinue;}, stopped.continuation);
+  EXPECT_FALSE(result.success);
+  EXPECT_EQ(result.message, "foreign native continuation");
+  EXPECT_TRUE(backend->requests.empty());
+}
+
 TEST(NativeContactExecutor, FailedStopIsNeverASuccessfulContactGate)
 {
   auto backend = std::make_shared<Backend>(); backend->wait_cancel = backend->fail_stop = true;

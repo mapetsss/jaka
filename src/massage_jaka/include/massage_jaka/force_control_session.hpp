@@ -46,7 +46,6 @@ private:
   std::array<uint64_t,6> deliveries_{};
   massage_msgs::msg::RobotMsg robot_;
   std::string diagnostic_,diagnostic_identity_,state_{"Idle"};
-  uint64_t parsed_diagnostic_{0};
   bool outcome_unknown_{false};
   std::atomic_bool closing_{false};
 };

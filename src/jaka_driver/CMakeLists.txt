@@ -15,7 +15,6 @@ set(CMAKE_CXX_STANDARD 17)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
-find_package(rclpy REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(tf2 REQUIRED)
@@ -30,9 +29,6 @@ find_package(OpenSSL REQUIRED)
 
 # Optionally find additional dependencies
 # find_package(Boost REQUIRED)
-
-# Declare ROS 2 message and service dependencies
-find_package(rosidl_default_generators REQUIRED)
 
 # Declare executable targets
 add_executable(jaka_driver
@@ -62,6 +58,10 @@ add_executable(jaka_driver
   src/motion/native_joint_move_utils.cpp
   src/motion/trajectory_utils.cpp
 )
+add_executable(cabinet_driver_proxy src/cabinet_driver_proxy.cpp)
+target_compile_features(cabinet_driver_proxy PRIVATE cxx_std_17)
+target_link_libraries(cabinet_driver_proxy jsoncpp_lib)
+ament_target_dependencies(cabinet_driver_proxy rclcpp rclcpp_action massage_msgs sensor_msgs std_srvs tf2)
 add_executable(client src/client.cpp)
 add_executable(trajectory_adapter_diagnostic
   src/trajectory_adapter_diagnostic.cpp
@@ -84,13 +84,7 @@ ament_target_dependencies(jaka_driver
 )
 ament_target_dependencies(client
   rclcpp
-  std_msgs
-  std_srvs
-  geometry_msgs
-  sensor_msgs
   massage_msgs
-  action_msgs
-  control_msgs
 )
 ament_target_dependencies(trajectory_adapter_diagnostic trajectory_msgs)
 
@@ -123,14 +117,13 @@ target_include_directories(trajectory_adapter_diagnostic
 set(JAKA_DRIVER_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(cmake/JakaSdk.cmake)
 jaka_select_sdk()
-foreach(sdk_target jaka_driver client)
-  jaka_use_sdk(${sdk_target})
-endforeach()
+jaka_use_sdk(jaka_driver)
 target_link_libraries(jaka_driver jsoncpp_lib OpenSSL::Crypto ${CMAKE_DL_LIBS})
 
 # Install executables
 install(TARGETS
   jaka_driver
+  cabinet_driver_proxy
   client
   trajectory_adapter_diagnostic
   DESTINATION lib/${PROJECT_NAME}
@@ -330,6 +323,19 @@ if(BUILD_TESTING)
     ament_target_dependencies(${force_test} massage_msgs)
     set_tests_properties(${force_test} PROPERTIES LABELS real-only)
   endforeach()
+endif()
+
+if(BUILD_TESTING)
+  find_package(Threads REQUIRED)
+  add_executable(cabinet_mock_server cabinet/server.cpp cabinet/executor.cpp test/cabinet/mock_device.cpp)
+  target_include_directories(cabinet_mock_server PRIVATE cabinet)
+  target_compile_features(cabinet_mock_server PRIVATE cxx_std_17)
+  target_link_libraries(cabinet_mock_server jsoncpp_lib Threads::Threads)
+  add_test(NAME cabinet_proxy_ros_test COMMAND /usr/bin/python3
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/real-test-isolation.py" /usr/bin/python3
+    "${CMAKE_CURRENT_SOURCE_DIR}/test/cabinet/proxy_ros_test.py"
+    $<TARGET_FILE:cabinet_driver_proxy> $<TARGET_FILE:cabinet_mock_server>)
+  set_tests_properties(cabinet_proxy_ros_test PROPERTIES LABELS "real-only;cabinet" TIMEOUT 60)
 endif()
 
 ament_package()

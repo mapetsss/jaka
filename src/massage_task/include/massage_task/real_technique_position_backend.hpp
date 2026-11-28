@@ -1,6 +1,7 @@
 #ifndef MASSAGE_TASK__REAL_TECHNIQUE_POSITION_BACKEND_HPP_
 #define MASSAGE_TASK__REAL_TECHNIQUE_POSITION_BACKEND_HPP_
 #include <mutex>
+#include "massage_msgs/action/execute_point_table.hpp"
 #include "massage_task/real_technique_coordinator.hpp"
 #include "massage_task/motion_flow.hpp"
 #include "massage_task/contact_motion_executor.hpp"
@@ -36,6 +37,14 @@ public:
   using Observe=std::function<FlowObservation()>;
   PositionBackend(std::shared_ptr<massage_motion::IMotionPlanner>,
     std::shared_ptr<IContactMotionExecutor>,Observe,PositionBackendConfig);
+  using TableAction = massage_msgs::action::ExecutePointTable;
+  using TableExecutor = std::function<Result(const TableAction::Goal &, Cancel, Progress)>;
+  using ForwardKinematics = std::function<std::array<double, 6>(
+      const std::vector<std::string> &, const std::vector<double> &)>;
+  void set_table_executor(TableExecutor, ForwardKinematics, std::function<Limits()> limits = {});
+  void set_goal_identity(const std::string &id) override { goal_identity_ = id; }
+  std::optional<Result> execute_precomputed(const Plan &, std::uint64_t, double,
+                                           Cancel, Progress) override;
   // Composition API only. No CLI, YAML force/depth defaults or arbitrary ROS setter.
   void adopt_preparation(PreparedPositionContext);
   // Outer composition only: clear depth ownership without discarding a checked
@@ -47,7 +56,7 @@ public:
   Receipt move_outer(const Vec3 &target_m,double nominal_period_s,Cancel);
   void set_push_reset(std::function<Receipt(const Plan &,Cancel)>);
   Context context() override;
-  Limits limits() const override {return config_.device_limits;}
+  Limits limits() const override {return table_limits_ ? table_limits_() : config_.device_limits;}
   std::string preflight(Plan &,const Context &,Cancel) override;
   Receipt execute_once(const Plan &,Cancel,StageProgress) override;
   bool has_push_reset() const override;
@@ -64,6 +73,7 @@ private:
     Vec3 endpoint_m;
     double minimum_duration_s{0.0};
     double nominal_duration_s{0.0};
+    std::vector<double> raw_checkpoints_s{};
   };
   FlowObservation read(bool require_idle);
   void validate_observation(const FlowObservation &, bool require_idle, bool check_task_context) const;
@@ -81,6 +91,10 @@ private:
   bool depth_active_{false};
   std::vector<CompiledMotion> compiled_;
   double press_return_overhead_s_{0.0};
+  std::function<Limits()> table_limits_;
+  TableExecutor table_executor_;
+  ForwardKinematics forward_kinematics_;
+  std::string goal_identity_;
 };
 }
 #endif

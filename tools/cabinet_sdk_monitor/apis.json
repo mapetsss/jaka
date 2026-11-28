@@ -1,0 +1,1 @@
+["get_robot_status", "get_motion_status", "get_program_state", "get_tcp_position", "get_joint_position", "get_tool_id", "get_tool_data", "get_user_frame_id", "get_ft_ctrl_mode", "is_in_servomove", "get_ft_ctrl_frame", "get_torque_ref_point", "get_torque_sensor_data", "servo_p"]

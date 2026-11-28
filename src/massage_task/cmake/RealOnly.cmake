@@ -1,11 +1,7 @@
 # Explicit real-only library: no legacy simulation planner, fixture or runtime.
 find_package(massage_jaka REQUIRED)
 add_library(${PROJECT_NAME}
-  src/descent_to_force_ros.cpp src/descent_driver_client.cpp src/real_technique_preparation.cpp
-  src/native_contact_motion_executor.cpp
-  src/minimal_task_state_machine.cpp
-  src/flow/motion_flow.cpp src/real_technique_core.cpp src/real_technique_coordinator.cpp
-  src/real_technique_position_backend.cpp src/real_technique_ros.cpp)
+  ${massage_task_common_sources})
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)

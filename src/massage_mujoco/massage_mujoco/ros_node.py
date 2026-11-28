@@ -247,7 +247,6 @@ class MujocoNode(RosTrajectoryAdapter, RosModeServices, ControlOwnership, Node):
         self._last_clock_time = self._last_simulation_time
         self._teaching = TeachingTrajectory(len(JOINT_NAMES))
         self._teach_replay: Optional[_TeachReplay] = None
-        self._latest_contacts = []
         self._tcp_diagnostics = TcpDiagnosticTracker()
         self._tcp_actual_trace = []
         self._tcp_target_trace = []
@@ -903,7 +902,6 @@ class MujocoNode(RosTrajectoryAdapter, RosModeServices, ControlOwnership, Node):
                 self._expected_joint_target = state.target_position.copy()
                 self._expected_joint_torque = state.commanded_torque.copy()
                 contacts = self._runtime.contacts()
-                self._latest_contacts = contacts
                 stamp_seconds = self._update_clock_time(state.time)
                 if (
                     self._control_owner is _ControlOwner.NATIVE_JOINT

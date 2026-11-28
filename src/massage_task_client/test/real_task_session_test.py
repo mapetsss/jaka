@@ -2,6 +2,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import signal
 import sys
@@ -252,11 +253,12 @@ class RealTaskSessionTest(unittest.TestCase):
 
 class FourEntryLifecycleTest(unittest.TestCase):
     def run_entry(self, kind, *, recovery=False, stopped=True, rejected=False, startup=True,
-                  lost_result=False, interrupt=False):
+                  lost_result=False, interrupt=False, delayed_acceptance=False,
+                  target_reached=True, with_feedback=False):
         output = io.StringIO()
         order = []
-        result = SimpleNamespace(success=not recovery, target_reached=True,
-                                 stop_confirmed=stopped, recovery_required=recovery)
+        result = SimpleNamespace(success=not recovery, target_reached=target_reached,
+                                 stop_confirmed=stopped, recovery_required=recovery, message='完成')
         wrapped = SimpleNamespace(status=5 if interrupt else 4, result=(
             result if kind == 'descend_to_force' else SimpleNamespace(result=result)))
         finished = future(wrapped)
@@ -271,9 +273,18 @@ class FourEntryLifecycleTest(unittest.TestCase):
         def send(goal, **kwargs):
             order.append('goal')
             self.assertEqual(len(kwargs['goal_uuid'].uuid), 16)
+            for field, value in values.items():
+                self.assertEqual(getattr(goal, field), [value] if field == 'direction_deg' else value)
+            if with_feedback:
+                feedback = SimpleNamespace(stage='按压')
+                kwargs['feedback_callback'](SimpleNamespace(feedback=(
+                    feedback if kind == 'descend_to_force' else SimpleNamespace(progress=feedback))))
             if interrupt:
                 signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
-            return future(handle)
+            accepted = future(handle)
+            if delayed_acceptance:
+                accepted.done.side_effect = [False, False, True]
+            return accepted
 
         action.send_goal_async.side_effect = send
         session = Mock()
@@ -287,9 +298,16 @@ class FourEntryLifecycleTest(unittest.TestCase):
 
         session.result_received.side_effect = receipt
         middleware = Mock()
+
+        def cancel(request):
+            order.append(('cancel', request))
+            return future(SimpleNamespace())
+
+        middleware.create_node.return_value.create_client.return_value.call_async.side_effect = cancel
         types = {name: SimpleNamespace(Goal=SimpleNamespace)
                  for name in ('RunPress', 'RunPush', 'RunKnead', 'DescendToForce')}
         modules = {
+            'real_technique_client': load('shared_real_client', 'real_technique_client.py'),
             'rclpy': middleware,
             'rclpy.action': SimpleNamespace(ActionClient=Mock(return_value=action)),
             'rclpy.signals': SimpleNamespace(SignalHandlerOptions=SimpleNamespace(NO=0)),
@@ -297,7 +315,9 @@ class FourEntryLifecycleTest(unittest.TestCase):
             'unique_identifier_msgs': SimpleNamespace(),
             'unique_identifier_msgs.msg': SimpleNamespace(UUID=SimpleNamespace),
             'action_msgs': SimpleNamespace(),
-            'action_msgs.srv': SimpleNamespace(CancelGoal=object),
+            'action_msgs.srv': SimpleNamespace(CancelGoal=SimpleNamespace(
+                Request=lambda: SimpleNamespace(goal_info=SimpleNamespace(
+                    goal_id=None, stamp=SimpleNamespace(sec=0, nanosec=0))))),
             'rosidl_runtime_py': SimpleNamespace(),
             'rosidl_runtime_py.convert': SimpleNamespace(message_to_ordereddict=vars),
             'real_task_session': SimpleNamespace(RealTaskSession=Mock(return_value=session)),
@@ -319,6 +339,9 @@ class FourEntryLifecycleTest(unittest.TestCase):
                 code = 1
         session.close.assert_called_once()
         middleware.shutdown.assert_called_once()
+        if with_feedback:
+            self.assertEqual(json.loads(output.getvalue().splitlines()[1]), {'stage': '按压'})
+            self.assertEqual(json.loads(output.getvalue().splitlines()[-1]), vars(result))
         return code, session, action, handle, order
 
     def test_all_four_entries_start_once_submit_once_and_acknowledge_after_output(self):
@@ -353,18 +376,51 @@ class FourEntryLifecycleTest(unittest.TestCase):
             action.send_goal_async.assert_called_once()
 
     def test_interrupted_start_or_rejected_goal_never_retries(self):
-        for startup, rejected in ((False, False), (True, True)):
-            code, session, action, _, _ = self.run_entry('push', startup=startup, rejected=rejected)
-            self.assertEqual(code, 130 if not startup else 1)
-            self.assertEqual(action.send_goal_async.call_count, int(startup))
-            session.result_received.assert_not_called()
+        for kind in ('press', 'push', 'knead', 'descend_to_force'):
+            for startup, rejected in ((False, False), (True, True)):
+                with self.subTest(kind=kind, startup=startup, rejected=rejected):
+                    code, session, action, _, _ = self.run_entry(
+                        kind, startup=startup, rejected=rejected)
+                    self.assertEqual(code, 130 if not startup else 1)
+                    self.assertEqual(action.send_goal_async.call_count, int(startup))
+                    session.result_received.assert_not_called()
 
     def test_lost_action_result_is_not_acknowledged_or_replayed(self):
-        code, session, action, _, _ = self.run_entry('descend_to_force', lost_result=True)
-        self.assertEqual(code, 1)
-        session.result_received.assert_not_called()
-        session.wait_for_exit.assert_not_called()
-        action.send_goal_async.assert_called_once()
+        for kind in ('press', 'push', 'knead', 'descend_to_force'):
+            with self.subTest(kind=kind):
+                code, session, action, _, _ = self.run_entry(kind, lost_result=True)
+                self.assertEqual(code, 1)
+                session.result_received.assert_not_called()
+                session.wait_for_exit.assert_not_called()
+                action.send_goal_async.assert_called_once()
+
+    def test_cancel_during_delayed_acceptance_targets_only_the_owned_uuid(self):
+        for kind in ('press', 'push', 'knead', 'descend_to_force'):
+            with self.subTest(kind=kind):
+                code, session, action, handle, order = self.run_entry(
+                    kind, interrupt=True, delayed_acceptance=True)
+                self.assertEqual(code, 130)
+                requests = [item[1] for item in order if isinstance(item, tuple)]
+                self.assertEqual(len(requests), 1)
+                sent_uuid = action.send_goal_async.call_args.kwargs['goal_uuid'].uuid
+                self.assertEqual(requests[0].goal_info.goal_id.uuid, sent_uuid)
+                self.assertTrue(any(sent_uuid))
+                self.assertEqual(requests[0].goal_info.stamp.sec, 0)
+                self.assertEqual(requests[0].goal_info.stamp.nanosec, 0)
+                action.send_goal_async.assert_called_once()
+                handle.cancel_goal_async.assert_called_once()
+                session.result_received.assert_called_once()
+
+    def test_flat_and_nested_feedback_and_results_keep_their_wire_content(self):
+        for kind in ('press', 'push', 'knead', 'descend_to_force'):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.run_entry(kind, with_feedback=True)[0], 0)
+
+    def test_only_descent_requires_target_reached_in_addition_to_success(self):
+        for kind in ('press', 'push', 'knead', 'descend_to_force'):
+            with self.subTest(kind=kind):
+                code = self.run_entry(kind, target_reached=False)[0]
+                self.assertEqual(code, 1 if kind == 'descend_to_force' else 0)
 
 
 class ManagedLaunchTest(unittest.TestCase):

@@ -6,24 +6,36 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(massage_msgs REQUIRED)
+find_package(massage_jaka REQUIRED)
+find_package(massage_motion REQUIRED)
+find_package(massage_task REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+
+add_executable(real_driver_login src/real_driver_login.cpp)
+target_compile_features(real_driver_login PUBLIC cxx_std_17)
+ament_target_dependencies(real_driver_login massage_jaka rclcpp)
+
+add_executable(return_home_real src/return_home_real.cpp)
+target_compile_features(return_home_real PUBLIC cxx_std_17)
+target_include_directories(return_home_real PRIVATE include)
+ament_target_dependencies(return_home_real
+  massage_msgs massage_jaka massage_motion massage_task rclcpp sensor_msgs)
+install(TARGETS real_driver_login return_home_real DESTINATION lib/${PROJECT_NAME})
+
 if(MASSAGE_REAL_ONLY)
   include(cmake/RealOnly.cmake)
   ament_package()
   return()
 endif()
-find_package(ament_index_cpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(massage_msgs REQUIRED)
-find_package(massage_jaka REQUIRED)
-find_package(massage_motion REQUIRED)
-find_package(massage_task REQUIRED)
 find_package(moveit_ros_planning REQUIRED)
 find_package(moveit_msgs REQUIRED)
-find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(control_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
-find_package(sensor_msgs REQUIRED)
 find_package(shape_msgs REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
 
@@ -33,29 +45,10 @@ target_include_directories(knead_servo_demo PRIVATE include)
 ament_target_dependencies(knead_servo_demo massage_motion massage_jaka moveit_ros_planning moveit_msgs rclcpp rclcpp_action control_msgs std_srvs sensor_msgs massage_msgs)
 install(TARGETS knead_servo_demo DESTINATION lib/${PROJECT_NAME})
 
-add_executable(real_driver_login src/real_driver_login.cpp)
-target_compile_features(real_driver_login PUBLIC cxx_std_17)
-ament_target_dependencies(real_driver_login
-  massage_jaka
-  rclcpp
-)
-
 add_executable(return_home_sim src/return_home_sim.cpp)
 target_compile_features(return_home_sim PUBLIC cxx_std_17)
 target_include_directories(return_home_sim PRIVATE include)
 ament_target_dependencies(return_home_sim
-  massage_motion
-  massage_task
-  rclcpp
-  sensor_msgs
-)
-
-add_executable(return_home_real src/return_home_real.cpp)
-target_compile_features(return_home_real PUBLIC cxx_std_17)
-target_include_directories(return_home_real PRIVATE include)
-ament_target_dependencies(return_home_real
-  massage_msgs
-  massage_jaka
   massage_motion
   massage_task
   rclcpp
@@ -165,7 +158,6 @@ ament_target_dependencies(home_segment_round_trip_real
 
 install(
   TARGETS
-    real_driver_login
     home_segment_planning_real
     home_segment_round_trip_real
     push_trajectory_sim
@@ -175,7 +167,6 @@ install(
     prone_planning_scene
     r10_precontact_real
     return_home_sim
-    return_home_real
   DESTINATION lib/${PROJECT_NAME}
 )
 

@@ -2,7 +2,6 @@
 """Inspect ELF metadata before running tests. Never execute the production driver."""
 from pathlib import Path
 import subprocess
-import sys
 
 
 def audit_binary(path):

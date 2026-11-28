@@ -100,10 +100,9 @@ class ContactTask:
         self.fault = ''
         self.cancel_requested = False
         self.recovery_confirmed = False
-        self.started_at = self.phase_at = self.previous_time = state.time
+        self.phase_at = self.previous_time = state.time
         self.samples = 0
         self.stable_since = None
-        self.technique_start = None
         self.retreat_start = None
         self.retreat_at = None
         self.unloaded_since = None
@@ -230,7 +229,6 @@ class ContactTask:
             if self.state == 'ESTABLISH':
                 self.stable_since = (self.stable_since if self.stable_since is not None else now) if in_band else None
                 if self.stable_since is not None and now - self.stable_since >= 0.3:
-                    self.technique_start = state.tool_position.copy()
                     self._transition('TECHNIQUE', now)
                 elif now - self.phase_at >= cfg.establish_timeout:
                     self._retreat(now, 'target force did not stabilize')

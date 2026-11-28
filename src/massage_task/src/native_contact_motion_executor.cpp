@@ -75,14 +75,17 @@ ContactMotionResult NativeContactMotionExecutor::execute_impl(
   if (!plan.success || !monitor)
     return finish({false, "invalid native contact plan or monitor", nullptr});
   auto rest = std::make_shared<NativeContinuation>();
-  rest->owner = this;
-  rest->remaining = plan.execution_segments;
   if (continuation)
   {
     auto native = std::dynamic_pointer_cast<NativeContinuation>(continuation);
     if (!native || native->owner != this)
       return finish({false, "foreign native continuation", nullptr});
     *rest = *native;
+  }
+  else
+  {
+    rest->owner = this;
+    rest->remaining = plan.execution_segments;
   }
   if (rest->remaining.empty())
     return finish({false, "native geometry is missing", nullptr});

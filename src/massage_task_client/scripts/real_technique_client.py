@@ -75,18 +75,15 @@ def offline_plan(technique, values):
     return result
 
 
-def execute(technique, values):
+def _execute_action(action_type, endpoint, make_goal, feedback_json, result_value, is_success):
     import rclpy
     from rclpy.action import ActionClient
     from rclpy.signals import SignalHandlerOptions
-    from massage_msgs.action import RunPress, RunPush, RunKnead
     from unique_identifier_msgs.msg import UUID
     from action_msgs.srv import CancelGoal
     from rosidl_runtime_py.convert import message_to_ordereddict
     from real_task_session import RealTaskSession
 
-    action_type = {'press': RunPress, 'push': RunPush, 'knead': RunKnead}[technique]
-    endpoint = '/massage_task/' + technique
     identifier = uuid.uuid4()
     goal_uuid = UUID(uuid=list(identifier.bytes))
     interrupted = False
@@ -97,7 +94,7 @@ def execute(technique, values):
 
     old_handler = signal.signal(signal.SIGINT, interrupt)
     rclpy.init(args=[], signal_handler_options=SignalHandlerOptions.NO)
-    node = rclpy.create_node('run_' + technique + '_' + identifier.hex[:12])
+    node = rclpy.create_node('run_' + endpoint.rsplit('/', 1)[-1] + '_' + identifier.hex[:12])
     client = ActionClient(node, action_type, endpoint)
     cancel_client = node.create_client(CancelGoal, endpoint + '/_action/cancel_goal')
     print(json.dumps({'action': endpoint, 'goal_uuid': identifier.hex}), flush=True)
@@ -115,13 +112,10 @@ def execute(technique, values):
                 return 1
         if interrupted:
             return 130
-        goal = action_type.Goal()
-        for field, value in values.items():
-            # A bounded sequence distinguishes an omitted direction from the valid value 0 degrees.
-            setattr(goal, field, [value] if field == 'direction_deg' else value)
+        goal = make_goal()
 
         def feedback(message):
-            print(json.dumps(message_to_ordereddict(message.feedback.progress)), flush=True)
+            print(feedback_json(message.feedback), flush=True)
 
         session.before_submit()
         accepted = client.send_goal_async(goal, feedback_callback=feedback, goal_uuid=goal_uuid)
@@ -134,7 +128,8 @@ def execute(technique, values):
                 print('Goal acceptance delayed; retaining UUID and waiting for the actual outcome', file=sys.stderr)
                 warned = True
             if interrupted and cancel_pending is None and cancel_client.service_is_ready():
-                request = CancelGoal.Request(); request.goal_info.goal_id = goal_uuid
+                request = CancelGoal.Request()
+                request.goal_info.goal_id = goal_uuid
                 cancel_pending = cancel_client.call_async(request)
         handle = accepted.result()
         if not handle.accepted:
@@ -150,7 +145,7 @@ def execute(technique, values):
                 print('Cancel requested; waiting for actual stop/ownership result', file=sys.stderr)
             rclpy.spin_once(node, timeout_sec=.05)
         wrapped = finished.result()
-        value = wrapped.result.result
+        value = result_value(wrapped.result)
         print(json.dumps(message_to_ordereddict(value), ensure_ascii=False), flush=True)
         session.result_received()
         if value.recovery_required:
@@ -160,7 +155,7 @@ def execute(technique, values):
             return 1
         if wrapped.status == 5:
             return 130
-        return 0 if (wrapped.status == 4 and value.success and value.stop_confirmed
+        return 0 if (wrapped.status == 4 and is_success(value) and value.stop_confirmed
                      and not value.recovery_required) else 1
     finally:
         try:
@@ -172,6 +167,25 @@ def execute(technique, values):
         node.destroy_node()
         rclpy.shutdown()
         signal.signal(signal.SIGINT, old_handler)
+
+
+def execute(technique, values):
+    from massage_msgs.action import RunPress, RunPush, RunKnead
+    from rosidl_runtime_py.convert import message_to_ordereddict
+
+    action_type = {'press': RunPress, 'push': RunPush, 'knead': RunKnead}[technique]
+
+    def make_goal():
+        goal = action_type.Goal()
+        for field, value in values.items():
+            # A bounded sequence distinguishes an omitted direction from the valid value 0 degrees.
+            setattr(goal, field, [value] if field == 'direction_deg' else value)
+        return goal
+
+    return _execute_action(
+        action_type, '/massage_task/' + technique, make_goal,
+        lambda feedback: json.dumps(message_to_ordereddict(feedback.progress)),
+        lambda result: result.result, lambda value: value.success)
 
 
 def main(technique, argv=None, *, plan_only=False):

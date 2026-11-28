@@ -30,12 +30,16 @@ struct Result
   std::vector<std::string> reasons;
   Receipt evidence;
 };
+using Progress = std::function<void(const Result &, StageKind)>;
 // Caller holds the common MotionFlow ownership throughout this interface.
 // No power/enable, contact search, force target, release or SDK-session methods.
 class IModuleBackend
 {
 public:
   virtual ~IModuleBackend()=default;
+  virtual void set_goal_identity(const std::string &) {}
+  virtual std::optional<Result> execute_precomputed(const Plan &, std::uint64_t, double,
+                                                   Cancel, Progress) { return std::nullopt; }
   virtual Context context()=0;
   virtual Limits limits() const=0;
   // May extend timing from complete planned joint paths; never change geometry/counts.
@@ -50,7 +54,6 @@ public:
   virtual double now_s() const=0;
   virtual Receipt confirm()=0;
 };
-using Progress=std::function<void(const Result &,StageKind)>;
 // The primitive entry never repeats; the separate outer coordinator owns count/time.
 Result run_single(const Input &,IModuleBackend &,Cancel,Progress={});
 Result run_series(const Input &,IModuleBackend &,Cancel,Progress={});

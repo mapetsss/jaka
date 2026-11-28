@@ -10,6 +10,7 @@ namespace
 {
 struct Planner : massage_motion::IMotionPlanner
 {
+  bool cartesian_test_model = false;
   int fail_at=0;
   double duration_s=1;
   std::function<void()> after_plan;
@@ -27,7 +28,27 @@ struct Planner : massage_motion::IMotionPlanner
     a.positions=q.start_state ? q.start_state->joint_state.position : std::vector<double>{0};b.positions=a.positions;
     b.time_from_start.sec=static_cast<int>(duration_s);
     b.time_from_start.nanosec=static_cast<unsigned>((duration_s-b.time_from_start.sec)*1e9);
-    t.points={a,b};if(after_plan)after_plan();return p;
+    if (cartesian_test_model)
+    {
+      t.joint_names = {"joint_1", "joint_2", "joint_3"};
+      if (const auto *target = std::get_if<massage_motion::PoseTarget>(&q.target))
+        b.positions = {target->pose.pose.position.x, target->pose.pose.position.y, target->pose.pose.position.z};
+    }
+    t.points={a,b};
+    if (cartesian_test_model)
+      if (const auto *circle = std::get_if<massage_motion::CircularTarget>(&q.target))
+      {
+        auto middle = a;
+        middle.positions = {circle->interim_pose.pose.position.x, circle->interim_pose.pose.position.y,
+                            circle->interim_pose.pose.position.z};
+        middle.time_from_start.sec = 0;
+        middle.time_from_start.nanosec = static_cast<unsigned>(duration_s * .5 * 1e9);
+        b.positions = {circle->goal_pose.pose.position.x, circle->goal_pose.pose.position.y, circle->goal_pose.pose.position.z};
+        t.points = {a, middle, b};
+      }
+    if (after_plan)
+      after_plan();
+    return p;
   }
 };
 struct Motion : IContactMotionExecutor
@@ -617,4 +638,131 @@ TEST_F(Fixture, PressCatchUpRespectsTheExistingCartesianSpeedBound)
   const auto &segment = motion->executed[1].execution_segments.front();
   EXPECT_NEAR(segment.desired_cartesian_speed_m_s, .02, 1e-12);
   EXPECT_LE(segment.desired_cartesian_acceleration_m_s2, .5);
+}
+
+TEST_F(Fixture, CabinetWholeSeriesIsComputedBeforeSubmissionAndNeverUsesNativeSegments)
+{
+  planner->duration_s = .05;
+  planner->cartesian_test_model = true;
+  state.state.joint_state.name = {"joint_1", "joint_2", "joint_3"};
+  state.state.joint_state.position = {0, 0, .1};
+  backend->adopt_preparation(measured());
+  backend->set_goal_identity("cabinet-test-goal");
+  int forward_calls = 0;
+  int submissions = 0;
+  backend->set_table_executor(
+    [&](const PositionBackend::TableAction::Goal &goal, Cancel, Progress)
+    {
+      ++submissions;
+      EXPECT_EQ(goal.task_id, "cabinet-test-goal");
+      EXPECT_EQ(goal.technique, "press");
+      EXPECT_FALSE(goal.points.empty());
+      const auto before = planner->requests.size();
+      const auto fk_before = forward_calls;
+      std::uint64_t completed = 0;
+      for (const auto &point : goal.points)
+        if (point.cycle_end) ++completed;
+      EXPECT_EQ(completed, 2U);
+      double deepest = 100;
+      std::array<double, 3> last_velocity{};
+      for (std::size_t i = 1; i < goal.points.size(); ++i)
+      {
+        deepest = std::min(deepest, goal.points[i].pose_mm_rad[2]);
+        std::array<double, 3> velocity{};
+        for (unsigned axis = 0; axis < 3; ++axis)
+        {
+          velocity[axis] = (goal.points[i].pose_mm_rad[axis] - goal.points[i-1].pose_mm_rad[axis]) / 8.;
+          EXPECT_LE(std::abs(velocity[axis] - last_velocity[axis]) / .008, .5 + 1e-8);
+        }
+        last_velocity = velocity;
+      }
+      EXPECT_LT(deepest, 100);
+      EXPECT_DOUBLE_EQ(goal.points.back().pose_mm_rad[2], 100);
+      EXPECT_EQ(planner->requests.size(), before);
+      EXPECT_EQ(forward_calls, fk_before);
+      Result r; r.success = true; r.completed_cycles = completed;
+      r.evidence.success = r.evidence.stop_confirmed = true;
+      return r;
+    },
+    [&](const auto &, const auto &joints) {
+      ++forward_calls;
+      return std::array<double, 6>{joints[0]*1000,joints[1]*1000,joints[2]*1000,0,0,0};
+    });
+  const auto result = run_series(PressInput{10,5.5,30}, *backend, [] { return false; });
+  EXPECT_TRUE(result.success) << result.message;
+  EXPECT_EQ(submissions, 1); EXPECT_GT(forward_calls, 0);
+  EXPECT_EQ(motion->calls, 0); EXPECT_EQ(result.completed_cycles, 2U);
+  EXPECT_GE(result.planned_duration_s, 5.5);
+}
+
+TEST_F(Fixture, CabinetPushHasPrecomputedReturnExceptAfterLastCycle)
+{
+  planner->duration_s = .05;
+  planner->cartesian_test_model = true;
+  state.state.joint_state.name = {"joint_1", "joint_2", "joint_3"};
+  state.state.joint_state.position = {0, 0, .1};
+  backend->set_push_reset([](const Plan &, Cancel) { return Receipt{}; });
+  backend->set_goal_identity("push-test-goal");
+  backend->set_table_executor(
+    [&](const PositionBackend::TableAction::Goal &goal, Cancel, Progress)
+    {
+      std::uint64_t cycles = 0;
+      bool return_seen = false;
+      for (const auto &point : goal.points)
+      {
+        if (point.cycle_end) ++cycles;
+        if (point.stage == "PUSH_RETURN") { return_seen = true; EXPECT_EQ(point.cycle, 1U); }
+      }
+      EXPECT_TRUE(return_seen); EXPECT_EQ(cycles, 2U);
+      EXPECT_EQ(goal.points.back().stage, "PUSH");
+      EXPECT_NEAR(goal.points.back().pose_mm_rad[0], 20, 1e-9);
+      state.tcp->pose.position.x = .02;
+      state.state.joint_state.position[0] = .02;
+      Result r; r.success = true; r.completed_cycles = cycles;
+      r.evidence.success = r.evidence.stop_confirmed = true; return r;
+    }, [](const auto &, const auto &joints) {
+      return std::array<double, 6>{joints[0]*1000,joints[1]*1000,joints[2]*1000,0,0,0};
+    });
+  const auto result = run_series(PushInput{5,4,30,20,0}, *backend, [] { return false; });
+  EXPECT_TRUE(result.success) << result.message;
+  EXPECT_EQ(motion->calls, 0);
+}
+
+TEST_F(Fixture, CabinetKneadPrecomputesEveryStageForAllCycles)
+{
+  planner->duration_s = .05;
+  planner->cartesian_test_model = true;
+  state.tcp->pose.position.z = .09;
+  state.state.joint_state.name = {"joint_1", "joint_2", "joint_3"};
+  state.state.joint_state.position = {0, 0, .09};
+  backend->adopt_preparation(measured());
+  backend->set_goal_identity("knead-test-goal");
+  backend->set_table_executor(
+    [&](const PositionBackend::TableAction::Goal &goal, Cancel, Progress)
+    {
+      EXPECT_EQ(goal.technique, "knead");
+      for (std::uint64_t cycle = 1; cycle <= 2; ++cycle)
+      {
+        std::vector<std::string> stages;
+        unsigned outer_checkpoints = 0;
+        for (const auto &point : goal.points)
+          if (point.cycle == cycle)
+          {
+            if (stages.empty() || stages.back() != point.stage) stages.push_back(point.stage);
+            EXPECT_NEAR(point.pose_mm_rad[2], 90, 1e-9);
+            if (point.stage == "KNEAD_OUTER" && point.stage_end) ++outer_checkpoints;
+          }
+        EXPECT_EQ(stages, (std::vector<std::string>{"KNEAD_EXPAND", "KNEAD_OUTER", "KNEAD_CONTRACT"}));
+        EXPECT_EQ(outer_checkpoints, 3U);
+      }
+      EXPECT_NEAR(goal.points.back().pose_mm_rad[0], 0, 1e-8);
+      EXPECT_NEAR(goal.points.back().pose_mm_rad[1], 0, 1e-8);
+      Result r; r.success = true; r.completed_cycles = 2;
+      r.evidence.success = r.evidence.stop_confirmed = true; return r;
+    }, [](const auto &, const auto &joints) {
+      return std::array<double, 6>{joints[0]*1000,joints[1]*1000,joints[2]*1000,0,0,0};
+    });
+  const auto result = run_series(KneadInput{10,4,30,10}, *backend, [] { return false; });
+  EXPECT_TRUE(result.success) << result.message;
+  EXPECT_EQ(result.completed_cycles, 2U); EXPECT_EQ(motion->calls, 0);
 }

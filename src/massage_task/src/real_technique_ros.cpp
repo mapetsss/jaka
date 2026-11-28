@@ -109,6 +109,10 @@ void RealTechniqueRos::execute(std::shared_ptr<rclcpp_action::ServerGoalHandle<A
   std::unique_ptr<MotionFlow::Session> session;
   try
   {
+    std::ostringstream task_identity;
+    for (const auto byte : handle->get_goal_id())
+      task_identity << std::hex << std::setfill('0') << std::setw(2) << unsigned(byte);
+    backend_->set_goal_identity(task_identity.str());
     const auto input=real_request(*handle->get_goal());
     const auto c=cadence(input);
     session=flow_->acquire(false,token);

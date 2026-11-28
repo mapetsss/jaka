@@ -13,34 +13,12 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 
 #include "massage_bringup/default_targets.hpp"
+#include "massage_bringup/planning_report.hpp"
 #include "massage_motion/competitive_motion_planner.hpp"
 #include "massage_motion/motion_planning_sdk.hpp"
 #include "massage_motion/moveit_trajectory_executor.hpp"
 #include "massage_motion/trajectory_endpoint_error.hpp"
 #include "massage_task/minimal_task_state_machine.hpp"
-
-namespace
-{
-
-void log_competition(
-  const rclcpp::Logger & logger,
-  const massage_motion::PlanCompetitionReport & report)
-{
-  for (std::size_t index = 0; index < report.candidates.size(); ++index)
-  {
-    const auto & candidate = report.candidates[index];
-    RCLCPP_INFO(
-      logger,
-      "规划候选[%zu]: source=%s attempt=%zu accepted=%s score=%.6f "
-      "path=%.6f rad duration=%.3f s max_joint=%.6f rad message=%s",
-      index, candidate.source_name.c_str(), candidate.attempt,
-      candidate.accepted ? "true" : "false", candidate.score,
-      candidate.metrics.joint_path_length, candidate.metrics.duration,
-      candidate.metrics.maximum_joint_travel, candidate.message.c_str());
-  }
-}
-
-}  // namespace
 
 int main(int argc, char ** argv)
 {
@@ -146,7 +124,7 @@ int main(int argc, char ** argv)
     task_request.motion_request.planning_timeout = planning_timeout;
 
     const auto task_result = task.run(task_request);
-    log_competition(node->get_logger(), planner->last_report());
+      massage_bringup::log_competition(node->get_logger(), planner->last_report());
     if (!task_result.success)
     {
       RCLCPP_ERROR(

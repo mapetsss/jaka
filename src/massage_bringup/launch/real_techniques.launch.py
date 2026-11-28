@@ -36,15 +36,28 @@ def generate_launch_description():
                 'initial_positions_file':os.path.join(description,'config','initial_positions_massage_standby.yaml')})
         .robot_description_semantic(file_path=os.path.join(description,'config','jaka_s5_massage.srdf'))
         .joint_limits(file_path='config/joint_limits_real.yaml').to_moveit_configs())
-    system=IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(bringup,'launch','real_ptp_system.launch.py')),
-        condition=IfCondition(LaunchConfiguration('start_real_system')),
-        launch_arguments={'use_massage_head':'true','driver_parameters_file':LaunchConfiguration('device_parameters_file')}.items())
+    def start_system(context):
+        if LaunchConfiguration('start_real_system').perform(context).lower() != 'true':
+            return []
+        cabinet = LaunchConfiguration('execution_location').perform(context) == 'cabinet'
+        name = 'cabinet_system.launch.py' if cabinet else 'real_ptp_system.launch.py'
+        arguments = {'cabinet_host': LaunchConfiguration('cabinet_host'),
+                     'cabinet_port': LaunchConfiguration('cabinet_port')} if cabinet else {
+                         'use_massage_head': 'true',
+                         'driver_parameters_file': LaunchConfiguration('device_parameters_file')}
+        return [IncludeLaunchDescription(PythonLaunchDescriptionSource(
+            os.path.join(bringup, 'launch', name)), launch_arguments=arguments.items())]
+    system = OpaqueFunction(function=start_system)
     task = Node(package='massage_task', executable='real_technique_modules_node', output='screen',
         parameters=[model.to_dict(), model.robot_description_kinematics,
             LaunchConfiguration('device_parameters_file'),
-            {'task_session_id': ParameterValue(LaunchConfiguration('task_session_id'), value_type=str),
+            {'execution_location': ParameterValue(LaunchConfiguration('execution_location'), value_type=str),
+             'task_session_id': ParameterValue(LaunchConfiguration('task_session_id'), value_type=str),
              'task_endpoint': ParameterValue(LaunchConfiguration('task_endpoint'), value_type=str)}])
     return LaunchDescription([
+        DeclareLaunchArgument('execution_location', default_value='cabinet'),
+        DeclareLaunchArgument('cabinet_host', default_value='192.0.2.10'),
+        DeclareLaunchArgument('cabinet_port', default_value='39001'),
         DeclareLaunchArgument('start_real_system',default_value='false',description='Start only when the unique real driver/MoveGroup is absent'),
         DeclareLaunchArgument('device_parameters_file',default_value=os.environ.get(
             'JAKA_TASK_DEVICE_PARAMETERS_FILE', os.path.join(bringup,'config','driver_feedback.yaml')),

@@ -5,7 +5,6 @@ import csv
 import fcntl
 import hashlib
 import json
-import math
 import statistics
 import os
 from pathlib import Path
